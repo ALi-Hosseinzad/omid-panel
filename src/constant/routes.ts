@@ -3,4 +3,5 @@ export const ROUTES = {
   HOME: '/',
   USERS: '/users',
   FACILITY_CONTRACTS: '/facility-contracts',
+  BRANCHES: '/base-info/branches',
 } as const;

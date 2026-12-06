@@ -36,6 +36,9 @@ export interface Palette {
   successBg: string;
   successBorder: string;
   successText: string;
+  info: string;
+  infoBg: string;
+  infoText: string;
   warning: string;
   warningBg: string;
   warningText: string;
@@ -86,6 +89,9 @@ export const lightPalette: Palette = {
   successBg: '#E3F6EE',
   successBorder: '#BFE6D3',
   successText: '#0F6B4C',
+  info: '#1B6CA8',
+  infoBg: '#E6F2FA',
+  infoText: '#155A8C',
   warning: '#B7791F',
   warningBg: '#FDF1D8',
   warningText: '#8A5A1C',
@@ -136,6 +142,9 @@ export const darkPalette: Palette = {
   successBg: '#0F2E25',
   successBorder: '#1C5A45',
   successText: '#7FDDB8',
+  info: '#5BA3D9',
+  infoBg: '#0F2740',
+  infoText: '#9CC9EB',
   warning: '#E0A43A',
   warningBg: '#2E2412',
   warningText: '#F2CC85',

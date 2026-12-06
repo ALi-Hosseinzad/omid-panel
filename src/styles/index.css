@@ -32,6 +32,9 @@
   --color-success-bg: var(--omid-success-bg);
   --color-success-border: var(--omid-success-border);
   --color-success-text: var(--omid-success-text);
+  --color-info: var(--omid-info);
+  --color-info-bg: var(--omid-info-bg);
+  --color-info-text: var(--omid-info-text);
   --color-warning: var(--omid-warning);
   --color-warning-bg: var(--omid-warning-bg);
   --color-warning-text: var(--omid-warning-text);

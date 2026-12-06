@@ -1,5 +1,13 @@
 /** آدرس‌هایی که سرویس دست‌نویس دارند (بقیه از سرویس‌های تولیدشده @/api/generated) */
 export const ENDPOINTS = {
+  BRANCHES: {
+    LIST: '/base-info/branches',
+    DETAIL: (id: number | string) => `/base-info/branches/${id}`,
+    STATUSES: '/base-info/branch-statuses',
+    PROVINCES: '/base-info/provinces',
+    CITIES: '/base-info/cities',
+    LOOKUP: '/base-info/branches/lookup',
+  },
   FACILITY_CONTRACTS: {
     LIST: '/facility-contracts',
     TYPES: '/facility-contracts/types',

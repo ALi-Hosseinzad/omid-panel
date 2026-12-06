@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-export type StatusTone = 'success' | 'warning' | 'error' | 'default';
+export type StatusTone = 'success' | 'info' | 'warning' | 'error' | 'default';
 
 export interface StatusChipProps {
   tone?: StatusTone;
@@ -10,6 +10,7 @@ export interface StatusChipProps {
 
 const TONE_CLASS: Record<StatusTone, string> = {
   success: 'bg-success-bg text-success-text',
+  info: 'bg-info-bg text-info-text',
   warning: 'bg-warning-bg text-warning-text',
   error: 'bg-danger-bg text-danger-text',
   default: 'bg-line-2 text-label',

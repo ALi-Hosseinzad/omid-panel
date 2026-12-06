@@ -88,7 +88,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
       title: 'عملیات',
       key: 'actions',
       width: 160,
-      fixed: 'left',
+      fixed: 'end',
       render: (_value, row) => (
         <Button
           variant="outline"
