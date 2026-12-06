@@ -1,0 +1,197 @@
+/*
+ * ترتیب لایه‌ها: ریست Tailwind (base) قبل از antd قرار می‌گیرد تا استایل antd را بازنویسی نکند
+ * و utilityها بعد از antd می‌آیند تا در صورت نیاز روی آن اعمال شوند.
+ */
+@layer theme, base, antd, components, utilities;
+
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Omid Digits', 'Vazirmatn Variable', 'Vazirmatn', 'IRANSansX', Tahoma, sans-serif;
+
+  --color-primary: var(--omid-primary);
+  --color-primary-hover: var(--omid-primary-hover);
+  --color-accent: var(--omid-accent);
+  --color-accent-light: var(--omid-accent-light);
+  --color-amber: var(--omid-amber);
+  --color-gold-soft: var(--omid-gold-soft);
+  --color-gold-soft-border: var(--omid-gold-soft-border);
+  --color-gold-soft-text: var(--omid-gold-soft-text);
+  --color-bg: var(--omid-bg);
+  --color-panel: var(--omid-panel);
+  --color-line: var(--omid-line);
+  --color-line-2: var(--omid-line2);
+  --color-ink: var(--omid-ink);
+  --color-ink-soft: var(--omid-ink-soft);
+  --color-heading: var(--omid-heading);
+  --color-heading-sub: var(--omid-heading-sub);
+  --color-label: var(--omid-label);
+  --color-success: var(--omid-success);
+  --color-success-bg: var(--omid-success-bg);
+  --color-success-border: var(--omid-success-border);
+  --color-success-text: var(--omid-success-text);
+  --color-warning: var(--omid-warning);
+  --color-warning-bg: var(--omid-warning-bg);
+  --color-warning-text: var(--omid-warning-text);
+  --color-danger: var(--omid-danger);
+  --color-danger-bg: var(--omid-danger-bg);
+  --color-danger-border: var(--omid-danger-border);
+  --color-danger-text: var(--omid-danger-text);
+  --color-sidebar-text: var(--omid-sidebar-text);
+  --color-sidebar-muted: var(--omid-sidebar-muted);
+  --color-sidebar-group: var(--omid-sidebar-group);
+
+  --radius-panel: 14px;
+  --shadow-panel: 0 1px 3px rgba(16, 24, 40, 0.06), 0 6px 16px rgba(16, 24, 40, 0.05);
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--omid-bg);
+    color: var(--omid-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--omid-scrollbar);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* ---------- Date picker (react-multi-date-picker) هماهنگ با ورودی‌های antd ---------- */
+  .omid-date-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--omid-input-border);
+    border-radius: 10px;
+    background: var(--omid-input-bg);
+    color: var(--omid-ink);
+    font-family: inherit;
+    font-size: 14px;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .omid-date-input::placeholder {
+    color: var(--omid-disabled-text);
+  }
+  .omid-date-input:hover {
+    border-color: var(--omid-input-border-hover);
+  }
+  .omid-date-input:focus {
+    outline: none;
+    border-color: var(--omid-accent);
+    box-shadow: 0 0 0 4px rgba(201, 154, 46, 0.18);
+  }
+  .omid-date-input:disabled {
+    background: var(--omid-disabled-bg);
+    color: var(--omid-disabled-text);
+    cursor: not-allowed;
+  }
+  .omid-date-input.omid-date-input--error {
+    border-color: var(--omid-danger);
+  }
+  /* ---------- Table ---------- */
+  .omid-table .ant-table-container {
+    border: 1px solid var(--omid-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .omid-table .ant-table-thead > tr > th {
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--omid-line);
+  }
+  .omid-table .ant-table-tbody > tr:last-child > td {
+    border-bottom: none;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .omid-sidebar-item-active::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -16px;
+    top: 9px;
+    bottom: 9px;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+    background: var(--omid-accent);
+  }
+}
+
+/*
+ * استایل تقویم react-multi-date-picker خارج از لایه‌ها نوشته می‌شود،
+ * چون CSS خود کتابخانه بدون لایه است و استایل لایه‌دار روی آن اعمال نمی‌شود.
+ */
+.omid-date-calendar {
+  font-family: var(--font-sans) !important;
+}
+
+/* چک‌باکس انتخاب‌شده در جدول‌ها: پس‌زمینه سفید، حاشیه و تیک سرمه‌ای تم (غیرفعال و نیمه‌انتخاب مثل قبل) */
+.omid-table .ant-checkbox.ant-checkbox-checked:not(.ant-checkbox-disabled) {
+  background-color: #fff !important;
+  border-color: var(--omid-primary) !important;
+}
+.omid-table .ant-checkbox.ant-checkbox-checked:not(.ant-checkbox-disabled)::after {
+  border-color: var(--omid-primary) !important;
+}
+.omid-date-calendar .rmdp-day.rmdp-selected span:not(.highlight) {
+  box-shadow: none;
+  background-color: var(--omid-primary);
+}
+.omid-date-calendar .rmdp-day:not(.rmdp-disabled, .rmdp-day-hidden) span:hover {
+  background-color: var(--omid-accent);
+}
+.omid-date-calendar .rmdp-today span {
+  background-color: var(--omid-gold-soft);
+  color: var(--omid-ink);
+}
+.omid-date-calendar .rmdp-range {
+  background-color: var(--omid-primary-hover);
+}
+.omid-date-calendar .rmdp-week-day {
+  color: var(--omid-accent);
+}
+.omid-date-calendar .rmdp-arrow {
+  border-color: var(--omid-primary);
+}
+.omid-date-calendar .rmdp-arrow-container:hover {
+  background-color: var(--omid-primary);
+}
+.dark .omid-date-calendar .rmdp-arrow {
+  border-color: var(--omid-ink);
+}
+
+@media print {
+  .omid-no-print {
+    display: none !important;
+  }
+}
+
+.omid-date-calendar .rmdp-week-day,
+.omid-date-calendar .rmdp-header-values {
+  font-weight: 700;
+}

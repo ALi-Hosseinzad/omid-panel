@@ -1,0 +1,16 @@
+import * as adminMocks from '@/api/generated/admin/index.msw';
+
+import { authHandlers } from './auth';
+import { failOnceHandler } from './failOnce';
+import { userHandlers } from './users';
+
+/**
+ * ماک تولیدشده (Orval) برای همه سرویس‌های سوئگر، با داده تصادفی در قالب پاسخ بک‌اند.
+ * هر سرویسی که ماک دستی داشته باشد، ماک دستی‌اش اجرا می‌شود (handlerهای دستی جلوتر ثبت شده‌اند).
+ */
+const generatedHandlers = [...Object.values(adminMocks)].flatMap((getMocks) => getMocks());
+
+/** ماک‌های دستی: رفتار واقعی (دیتابیس در حافظه، CRUD، خطاهای ۴۰۹/۴۲۲) */
+const manualHandlers = [failOnceHandler, ...authHandlers, ...userHandlers];
+
+export const handlers = [...manualHandlers, ...generatedHandlers];
