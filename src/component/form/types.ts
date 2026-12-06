@@ -31,4 +31,8 @@ export interface SearchFormProps<T> extends Omit<BaseFormProps<T>, 'onFinish' | 
   searchText?: string;
   resetText?: string;
   loading?: boolean;
+  /** غیرفعال کردن دکمه جستجو (مثلاً وقتی همه فیلترها خالی‌اند) */
+  searchDisabled?: boolean;
+  /** غیرفعال کردن دکمه حذف جستجو (مثلاً وقتی هنوز جستجویی اعمال نشده) */
+  resetDisabled?: boolean;
 }

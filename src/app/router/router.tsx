@@ -17,6 +17,10 @@ const NotFoundPage = lazyPage(
 );
 const HomePage = lazyPage(() => import('@/features/home/pages/HomePage'), 'HomePage');
 const UsersPage = lazyPage(() => import('@/features/users/pages/UsersPage'), 'UsersPage');
+const FacilityContractsPage = lazyPage(
+  () => import('@/features/facility-contracts/pages/FacilityContractsPage'),
+  'FacilityContractsPage',
+);
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +41,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: ROUTES.FACILITY_CONTRACTS, element: <FacilityContractsPage /> },
       { path: ROUTES.USERS, element: <UsersPage /> },
     ],
   },

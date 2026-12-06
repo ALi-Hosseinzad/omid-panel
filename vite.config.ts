@@ -28,6 +28,8 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     server: {
+      // IPv4 صریح؛ روی ویندوز فقط [::1] باعث This site can’t be reached می‌شود
+      host: '127.0.0.1',
       open: true,
       cors: true,
       fs: { strict: false },

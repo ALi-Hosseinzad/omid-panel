@@ -125,6 +125,9 @@
     white-space: nowrap;
     border-bottom: 1px solid var(--omid-line);
   }
+  .omid-table .ant-table-tbody > tr > td {
+    white-space: nowrap;
+  }
   .omid-table .ant-table-tbody > tr:last-child > td {
     border-bottom: none;
   }

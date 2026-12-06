@@ -2,6 +2,7 @@ import * as adminMocks from '@/api/generated/admin/index.msw';
 
 import { authHandlers } from './auth';
 import { failOnceHandler } from './failOnce';
+import { facilityContractHandlers } from './facilityContracts';
 import { userHandlers } from './users';
 
 /**
@@ -11,6 +12,11 @@ import { userHandlers } from './users';
 const generatedHandlers = [...Object.values(adminMocks)].flatMap((getMocks) => getMocks());
 
 /** ماک‌های دستی: رفتار واقعی (دیتابیس در حافظه، CRUD، خطاهای ۴۰۹/۴۲۲) */
-const manualHandlers = [failOnceHandler, ...authHandlers, ...userHandlers];
+const manualHandlers = [
+  failOnceHandler,
+  ...authHandlers,
+  ...userHandlers,
+  ...facilityContractHandlers,
+];
 
 export const handlers = [...manualHandlers, ...generatedHandlers];

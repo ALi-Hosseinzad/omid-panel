@@ -1,6 +1,6 @@
 import { type MenuItemDto } from '@/services/menu/types';
 
-/** منوی سایدبار (Authentication/MainMenu) — خانه و مدیریت کاربران */
+/** منوی سایدبار (Authentication/MainMenu) — خانه، تسهیلات، مدیریت کاربران */
 export const MOCK_MAIN_MENU: MenuItemDto[] = [
   {
     id: 3,
@@ -14,6 +14,34 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
     isRootMenu: true,
     isInternalMenu: false,
     creationTime: '2021-03-23T00:00:00',
+    isActive: true,
+  },
+  {
+    id: 60,
+    parentId: null,
+    title: 'تسهیلات',
+    enTitle: 'Facilities',
+    url: '/facilities',
+    iconName: 'mdi-bank',
+    actionName: null,
+    controllerName: null,
+    isRootMenu: true,
+    isInternalMenu: false,
+    creationTime: '2026-12-06T00:00:00',
+    isActive: true,
+  },
+  {
+    id: 61,
+    parentId: 60,
+    title: 'قراردادهای تسهیلات',
+    enTitle: 'FacilityContracts',
+    url: '/facility/contracts',
+    iconName: 'mdi-file-document',
+    actionName: 'facility.contracts.read',
+    controllerName: 'Facility',
+    isRootMenu: false,
+    isInternalMenu: true,
+    creationTime: '2026-12-06T00:00:00',
     isActive: true,
   },
   {
@@ -47,4 +75,9 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
 ];
 
 /** url آیتم‌هایی که کاربر شعبه در منو دارد */
-export const BRANCH_MENU_URLS = ['/home', '/facility/user-management'];
+export const BRANCH_MENU_URLS = [
+  '/home',
+  '/facilities',
+  '/facility/contracts',
+  '/facility/user-management',
+];

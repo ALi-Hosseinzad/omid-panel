@@ -1,5 +1,10 @@
 /** آدرس‌هایی که سرویس دست‌نویس دارند (بقیه از سرویس‌های تولیدشده @/api/generated) */
 export const ENDPOINTS = {
+  FACILITY_CONTRACTS: {
+    LIST: '/facility-contracts',
+    TYPES: '/facility-contracts/types',
+    DOWNLOAD: (facilityNumber: string) => `/facility-contracts/${facilityNumber}/contract`,
+  },
   AUTH: {
     LOGIN: '/identity/Authentication/Login',
     CHANGE_PASSWORD: '/identity/Authentication/LoginChangePassword',

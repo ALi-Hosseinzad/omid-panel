@@ -10,29 +10,32 @@ const paths = (menu: typeof groups) =>
 
 describe('buildMenu', () => {
   it('maps backend urls to our routes and groups roots that have children', () => {
-    expect(groups.map((group) => group.title)).toEqual(['', 'گزارش و کنترل']);
+    expect(groups.map((group) => group.title)).toEqual(['', 'تسهیلات', 'گزارش و کنترل']);
     expect(groups.map((group) => group.items.map((item) => item.path))).toEqual([
       [ROUTES.HOME],
+      [ROUTES.FACILITY_CONTRACTS],
       [ROUTES.USERS],
     ]);
   });
 
   it('shows items whose parent is missing without a group', () => {
     const menu = buildMenu(MOCK_MAIN_MENU.filter((item) => item.title !== 'گزارش و کنترل'));
-    // خانه و کاربران هر دو بدون عنوان گروه در یک گروه خالی جمع می‌شوند
-    expect(menu.map((group) => group.title)).toEqual(['']);
-    expect(menu[0]?.items.map((item) => item.path)).toEqual([ROUTES.HOME, ROUTES.USERS]);
+    expect(menu.map((group) => group.title)).toEqual(['', 'تسهیلات', '']);
+    expect(menu[2]?.items.map((item) => item.path)).toEqual([ROUTES.USERS]);
   });
 
   it('hides inactive items, unknown urls and empty groups', () => {
     const changed: Record<string, Partial<MenuItemDto>> = {
       '/facility/user-management': { isActive: false },
+      '/facility/contracts': { isActive: false },
     };
     const menu = buildMenu(
       MOCK_MAIN_MENU.map((item) => ({ ...item, ...(item.url ? changed[item.url] : undefined) })),
     );
     expect(menu.some((group) => group.title === 'گزارش و کنترل')).toBe(false);
+    expect(menu.some((group) => group.title === 'تسهیلات')).toBe(false);
     expect(paths(menu)).not.toContain(ROUTES.USERS);
+    expect(paths(menu)).not.toContain(ROUTES.FACILITY_CONTRACTS);
     expect(paths(menu)).toContain(ROUTES.HOME);
   });
 });
@@ -41,6 +44,7 @@ describe('findMenuItemByPath', () => {
   it('matches home only on the root path', () => {
     expect(findMenuItemByPath(groups, ROUTES.HOME)?.label).toBe('خانه');
     expect(findMenuItemByPath(groups, ROUTES.USERS)?.label).toBe('مدیریت کاربران');
+    expect(findMenuItemByPath(groups, ROUTES.FACILITY_CONTRACTS)?.label).toBe('قراردادهای تسهیلات');
   });
 
   it('ignores unknown paths', () => {

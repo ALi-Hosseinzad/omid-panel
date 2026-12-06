@@ -2,10 +2,10 @@ import { Suspense, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 
 import { env } from '@/config/env';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { findMenuItemByPath } from '@/constant/menu';
 import { ROUTES } from '@/constant/routes';
 import { logout } from '@/features/auth/api';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMainMenu } from '@/services/menu';
 import { resetSession } from '@/store/session';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -49,7 +49,7 @@ export const MainLayout = () => {
   if (isError) return <Retry fullPage loading={isFetching} onRetry={() => void refetch()} />;
 
   return (
-    <div className="grid min-h-screen grid-cols-[276px_minmax(0,1fr)] max-[960px]:grid-cols-1">
+    <div className="grid h-screen grid-cols-[276px_minmax(0,1fr)] overflow-hidden max-[960px]:grid-cols-1">
       <Sidebar title={env.appTitle} groups={groups} loading={isPending} />
       {/* موبایل: منو در دراور سمت راست؛ با کلیک روی هر آیتم بسته می‌شود */}
       <LayoutDrawer
@@ -69,17 +69,19 @@ export const MainLayout = () => {
           />
         </div>
       </LayoutDrawer>
-      <div className="flex min-h-screen min-w-0 flex-col">
+      <div className="flex h-screen min-w-0 flex-col overflow-hidden">
         <Header
           title={pageTitle}
           menuOpen={drawerOpen}
           onOpenMenu={() => setMenuOpen(true)}
           onLogout={handleLogout}
         />
-        <main className="flex-1 px-7 pt-6 pb-2 max-[960px]:p-4">
-          {/* اسکلتون تا زمان دانلود کد صفحه (lazy) */}
+        {/* ارتفاع ثابت ناحیه محتوا؛ اسکرول فقط داخل صفحه/جدول */}
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-7 pt-6 pb-2 max-[960px]:px-4 max-[960px]:pt-4">
           <Suspense fallback={<Skeleton variant="panel" count={2} rows={4} />}>
-            <Outlet />
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <Outlet />
+            </div>
           </Suspense>
         </main>
         <Footer />

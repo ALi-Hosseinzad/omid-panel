@@ -1,4 +1,4 @@
-import { HomeOutlined, SafetyOutlined } from '@ant-design/icons';
+import { FileTextOutlined, HomeOutlined, SafetyOutlined } from '@ant-design/icons';
 import { type ComponentType } from 'react';
 
 import { type MenuGroup, type MenuItem, type MenuItemDto } from '@/services/menu/types';
@@ -18,6 +18,7 @@ interface PageConfig {
 const PAGES: Record<string, PageConfig> = {
   '/home': { path: ROUTES.HOME, icon: HomeOutlined },
   '/facility/user-management': { path: ROUTES.USERS, icon: SafetyOutlined },
+  '/facility/contracts': { path: ROUTES.FACILITY_CONTRACTS, icon: FileTextOutlined },
 };
 
 const isRoot = (item: MenuItemDto) => item.parentId === null || item.parentId === item.id;

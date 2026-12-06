@@ -31,6 +31,8 @@ export const SearchForm = <T,>({
   searchText = 'جستجو',
   resetText = 'حذف جستجو',
   loading,
+  searchDisabled = false,
+  resetDisabled = false,
   children,
   autoComplete = 'off',
   ...rest
@@ -84,10 +86,21 @@ export const SearchForm = <T,>({
       <div className="flex flex-wrap items-end gap-x-4 [&_.ant-form-item]:min-w-[220px] [&_.ant-form-item]:flex-1">
         {children}
         <div className="mb-[18px] flex shrink-0 gap-2">
-          <Button variant="primary" htmlType="submit" icon={<SearchOutlined />} loading={loading}>
+          <Button
+            variant="primary"
+            htmlType="submit"
+            icon={<SearchOutlined />}
+            loading={loading}
+            disabled={searchDisabled}
+          >
             {searchText}
           </Button>
-          <Button variant="secondary" icon={<ClearOutlined />} onClick={handleReset}>
+          <Button
+            variant="secondary"
+            icon={<ClearOutlined />}
+            disabled={resetDisabled}
+            onClick={handleReset}
+          >
             {resetText}
           </Button>
         </div>
