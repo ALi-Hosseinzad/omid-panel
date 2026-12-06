@@ -1,6 +1,6 @@
 import { type MenuItemDto } from '@/services/menu/types';
 
-/** منوی سایدبار (Authentication/MainMenu) — خانه، تسهیلات، مدیریت کاربران */
+/** منوی سایدبار (Authentication/MainMenu) */
 export const MOCK_MAIN_MENU: MenuItemDto[] = [
   {
     id: 3,
@@ -14,6 +14,34 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
     isRootMenu: true,
     isInternalMenu: false,
     creationTime: '2021-03-23T00:00:00',
+    isActive: true,
+  },
+  {
+    id: 70,
+    parentId: null,
+    title: 'اطلاعات پایه',
+    enTitle: 'BaseInfo',
+    url: '/base-info',
+    iconName: 'mdi-database',
+    actionName: null,
+    controllerName: null,
+    isRootMenu: true,
+    isInternalMenu: false,
+    creationTime: '2026-12-06T00:00:00',
+    isActive: true,
+  },
+  {
+    id: 71,
+    parentId: 70,
+    title: 'شعب',
+    enTitle: 'Branches',
+    url: '/base-info/branches',
+    iconName: 'mdi-bank',
+    actionName: 'baseinfo.branches.read',
+    controllerName: 'BaseInfo',
+    isRootMenu: false,
+    isInternalMenu: true,
+    creationTime: '2026-12-06T00:00:00',
     isActive: true,
   },
   {
@@ -77,6 +105,8 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
 /** url آیتم‌هایی که کاربر شعبه در منو دارد */
 export const BRANCH_MENU_URLS = [
   '/home',
+  '/base-info',
+  '/base-info/branches',
   '/facilities',
   '/facility/contracts',
   '/facility/user-management',

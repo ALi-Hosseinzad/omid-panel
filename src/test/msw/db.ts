@@ -1,3 +1,4 @@
+import { MOCK_BRANCHES } from '@/constant/mock/branches';
 import { MOCK_MANAGED_USERS, MOCK_USERS } from '@/constant/mock';
 
 /**
@@ -7,6 +8,7 @@ import { MOCK_MANAGED_USERS, MOCK_USERS } from '@/constant/mock';
 export const db = {
   authUsers: structuredClone(MOCK_USERS),
   users: structuredClone(MOCK_MANAGED_USERS),
+  branches: structuredClone(MOCK_BRANCHES),
   sequence: 100,
 };
 

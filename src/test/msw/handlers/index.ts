@@ -1,6 +1,7 @@
 import * as adminMocks from '@/api/generated/admin/index.msw';
 
 import { authHandlers } from './auth';
+import { branchHandlers } from './branches';
 import { failOnceHandler } from './failOnce';
 import { facilityContractHandlers } from './facilityContracts';
 import { userHandlers } from './users';
@@ -17,6 +18,7 @@ const manualHandlers = [
   ...authHandlers,
   ...userHandlers,
   ...facilityContractHandlers,
+  ...branchHandlers,
 ];
 
 export const handlers = [...manualHandlers, ...generatedHandlers];
