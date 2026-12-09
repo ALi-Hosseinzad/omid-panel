@@ -46,6 +46,8 @@ export interface Branch {
   address: string;
   phone: string;
   postalCode: string;
+  /** توضیحات شعبه؛ در رکوردهای قدیمی ممکن است null باشد */
+  description: string | null;
   lastChangedBy: string;
   lastChangedAt: string;
   /** شعبه مقصد ادغام؛ فقط وقتی وضعیت ادغام‌شده است */
@@ -70,6 +72,7 @@ export interface BranchPayload {
   address: string;
   phone: string;
   postalCode: string;
+  description: string;
   /** فقط در ویرایش؛ در ایجاد سمت سرویس همیشه فعال است */
   statusId?: BranchStatusId;
   mergeTargetBranchId?: number | null;

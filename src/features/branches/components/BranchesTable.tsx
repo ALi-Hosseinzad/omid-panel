@@ -75,6 +75,7 @@ export const BranchesTable = ({ filters, createOpen, onCreateClose }: BranchesTa
           address: branch.address,
           phone: branch.phone,
           postalCode: branch.postalCode,
+          description: branch.description ?? '',
           statusId:
             branch.statusId === BRANCH_STATUS.ACTIVE
               ? BRANCH_STATUS.INACTIVE

@@ -1,4 +1,4 @@
-import { normalizeLetters } from '@/utils/inputRules';
+import { descriptionHint, descriptionRule, normalizeLetters } from '@/utils/inputRules';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useEffect, useMemo } from 'react';
@@ -42,6 +42,7 @@ const toFormValues = (branch: Branch): BranchPayload => ({
   address: branch.address,
   phone: toEnglishDigits(branch.phone),
   postalCode: toEnglishDigits(branch.postalCode),
+  description: branch.description ?? '',
   statusId: branch.statusId,
   mergeTargetBranchId: branch.mergeTargetBranchId ?? undefined,
 });
@@ -228,6 +229,17 @@ export const BranchFormModal = ({ open, branchId, onClose }: BranchFormModalProp
         className="md:col-span-2"
       >
         <TextAreaInput maxLength={200} rows={3} />
+      </FormItem>
+      <FormItem
+        name="description"
+        label="توضیحات"
+        required
+        normalize={normalizeLetters}
+        extra={descriptionHint}
+        rules={[descriptionRule, { whitespace: true, message: 'توضیحات الزامی است.' }]}
+        className="md:col-span-2"
+      >
+        <TextAreaInput maxLength={300} />
       </FormItem>
       {isEdit && (
         <FormItem name="statusId" label="وضعیت" required>

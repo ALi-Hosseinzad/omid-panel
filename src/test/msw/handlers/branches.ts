@@ -53,6 +53,7 @@ const enrich = (body: BranchPayload, existing?: Branch): Branch => {
     address: body.address.trim(),
     phone: toEnglishDigits(body.phone),
     postalCode: toEnglishDigits(body.postalCode),
+    description: body.description.trim(),
     lastChangedBy: 'admin',
     lastChangedAt: new Date().toISOString(),
     mergeTargetBranchId: mergeTarget?.id ?? null,
