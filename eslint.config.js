@@ -1,6 +1,6 @@
 import js from '@eslint/js';
+import esLintReact from '@eslint-react/eslint-plugin';
 import prettier from 'eslint-config-prettier';
-import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import sonarjs from 'eslint-plugin-sonarjs';
@@ -21,9 +21,8 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
+      esLintReact.configs.recommended,
       tseslint.configs.recommended,
-      react.configs.flat.recommended,
-      react.configs.flat['jsx-runtime'],
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
       sonarjs.configs.recommended,
@@ -35,9 +34,6 @@ export default defineConfig([
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    settings: {
-      react: { version: 'detect' },
     },
     rules: {
       // ---------- TypeScript ----------
@@ -56,17 +52,14 @@ export default defineConfig([
       '@typescript-eslint/prefer-nullish-coalescing': 'warn',
       '@typescript-eslint/prefer-optional-chain': 'warn',
 
-      // ---------- React ----------
-      'react/prop-types': 'off',
-      'react/jsx-key': 'error',
-      'react/no-array-index-key': 'warn',
-      'react/jsx-no-useless-fragment': 'warn',
-      'react/self-closing-comp': 'warn',
-      'react/jsx-boolean-value': ['warn', 'never'],
-      'react/function-component-definition': [
-        'warn',
-        { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
-      ],
+      // ---------- React (@eslint-react) ----------
+      // مالک قوانین hooks پلاگین رسمی react-hooks است؛ نسخه‌های تکراری در @eslint-react خاموش می‌شوند.
+      // قوانین استایلی self-closing-comp / jsx-boolean-value / function-component-definition معادل در این پلاگین ندارند.
+      '@eslint-react/exhaustive-deps': 'off',
+      '@eslint-react/rules-of-hooks': 'off',
+      '@eslint-react/no-missing-key': 'error',
+      '@eslint-react/no-array-index-key': 'warn',
+      '@eslint-react/jsx-no-useless-fragment': 'warn',
       'react-hooks/exhaustive-deps': 'warn',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
 
