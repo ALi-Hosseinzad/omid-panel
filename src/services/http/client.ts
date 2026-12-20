@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { toast } from 'sonner';
 
-import { env } from '@/config/env';
+import { apiBaseFor, env, isAuthenticationV1 } from '@/config/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { type ApiResponse } from '@/types/common';
 
@@ -34,7 +34,11 @@ export const httpClient = axios.create({
 
 /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
 httpClient.interceptors.request.use((config) => {
-  config.headers.set(getClientHeaders());
+  if (config.url && isAuthenticationV1(config.url)) {
+    config.baseURL = apiBaseFor(config.url);
+  } else {
+    config.headers.set(getClientHeaders());
+  }
   const { token } = useAuthStore.getState();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

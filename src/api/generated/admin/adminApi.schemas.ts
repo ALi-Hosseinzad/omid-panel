@@ -1,13 +1,6 @@
 /**
  * تولید خودکار با Orval از روی OpenAPI — دستی ویرایش نشود (npm run api:generate)
  */
-export interface ChangeOwnPasswordRequest {
-  /** @nullable */
-  currentPassword?: string | null;
-  /** @nullable */
-  newPassword?: string | null;
-}
-
 export interface CreateAccessCommand {
   /** @nullable */
   title?: string | null;
@@ -64,35 +57,6 @@ export interface CreateRoleCommand {
   userNames?: string[] | null;
   /** @nullable */
   token?: string | null;
-}
-
-export interface LoginChangePasswordCommand {
-  /** @nullable */
-  otpTracker?: string | null;
-  /** @nullable */
-  newPassword?: string | null;
-}
-
-export interface LoginOtpQuery {
-  /** @nullable */
-  otpTracker?: string | null;
-  /** @nullable */
-  code?: string | null;
-}
-
-export interface LoginQuery {
-  /** @nullable */
-  username?: string | null;
-  /** @nullable */
-  password?: string | null;
-  captchaToken?: string;
-  /** @nullable */
-  captchaValue?: string | null;
-}
-
-export interface ResendLoginOtpCommand {
-  /** @nullable */
-  otpTracker?: string | null;
 }
 
 export interface ResetPanelUserPasswordCommand {
@@ -169,35 +133,119 @@ export interface UpdateRoleCommand {
   userNames?: string[] | null;
 }
 
-export type AuthenticationLogoutGetParams = {
-Token?: string;
-};
+export interface CurrentUserModel {
+  id?: number | string;
+  userName: string;
+  tosanToken?: string;
+  nationalCode: string;
+  /** @nullable */
+  birthDate: string | null;
+  bankCustomerNumber?: number | string | null;
+}
+
+export type AppEnum = number;
+
+export type DeviceTypeEnum = number;
+
+export type LanguageTypeEnum = number;
+
+export interface RequestInfo {
+  token?: string;
+  apiKey?: string;
+  version?: string;
+  ip?: string;
+  mobileNumber?: string;
+  deviceInfo?: string;
+  userAgent?: string;
+  userTokenId?: string;
+  appId?: AppEnum;
+  deviceTypeId?: DeviceTypeEnum;
+  requestTime?: string;
+  requestUrl?: string;
+  language?: LanguageTypeEnum;
+  serviceStatus?: number | string | null;
+  responseModel?: unknown;
+  /** @nullable */
+  apiKeyInternal?: string | null;
+  /** @nullable */
+  nationalCode?: string | null;
+  /** @nullable */
+  accessToken?: string | null;
+}
+
+export interface LoginRequest {
+  userName?: string;
+  password?: string;
+  captchaToken?: string;
+  captchaValue?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
+
+export interface LoginChangePasswordRequest {
+  otpTracker?: string;
+  newPassword?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
+
+export interface LoginOtpRequest {
+  otpTracker?: string;
+  code?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
+
+export interface ResendLoginOtpRequest {
+  otpTracker?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
+
+export interface ChangeMyPasswordRequest {
+  currentPassword?: string;
+  newPassword?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
+
+export interface StepUpRequest {
+  password?: string;
+  currentUser?: CurrentUserModel | null;
+  requestInfo?: RequestInfo;
+  isLogin?: boolean;
+}
 
 export type UserManagementAccessesGetParams = {
-term?: string;
-page?: number;
-pageSize?: number;
+  term?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 export type UserManagementRolesGetParams = {
-term?: string;
-page?: number;
-pageSize?: number;
+  term?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 export type UserManagementGroupsGetParams = {
-term?: string;
-page?: number;
-pageSize?: number;
+  term?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 export type UserManagementPanelUsersGetParams = {
-term?: string;
-page?: number;
-pageSize?: number;
+  term?: string;
+  page?: number;
+  pageSize?: number;
 };
 
 export type UserManagementPanelUsersByIdActivePutParams = {
-isActive?: boolean;
+  isActive?: boolean;
 };
 

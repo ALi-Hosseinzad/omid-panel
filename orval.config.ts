@@ -4,7 +4,6 @@ import { defineConfig } from 'orval';
  * تولید سرویس‌ها، هوک‌های React Query و ماک MSW از فایل‌های OpenAPI پوشه openapi/.
  * اجرا: npm run api:generate
  *
- * پیش‌فرض: GET = useQuery و بقیه = useMutation؛ استثناها در OPERATIONS.
  */
 const mutator = { path: './src/services/http/apiClient.ts', name: 'apiClient' };
 /** بدنه multipart با قرارداد ASP.NET (آرایه شیء به‌صورت Months[0].month) */
@@ -34,17 +33,10 @@ const common = (input: string, target: string) => ({
       query: { version: 5 as const, signal: true },
       /** ماک‌ها همه فیلدها را پر کنند */
       mock: { required: true },
-      operations: OPERATIONS,
     },
   },
   hooks: { afterAllFilesWrite: 'node scripts/openapi/postprocess-mocks.mjs' },
 });
-
-/** رفتار متفاوت با پیش‌فرض متد HTTP */
-const OPERATIONS = {
-  /** GET ولی اثر جانبی دارد (پایان نشست) */
-  Authentication_Logout_Get: { query: { useQuery: false, useMutation: true } },
-};
 
 export default defineConfig({
   admin: common('./openapi/admin.json', './src/api/generated/admin'),

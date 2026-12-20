@@ -51,7 +51,7 @@ export const LoginFlow = () => {
       }
       setStep({
         kind: 'changePassword',
-        username: values.username,
+        username: values.userName,
         otpTracker: response.otpTracker,
       });
       return;
@@ -59,7 +59,7 @@ export const LoginFlow = () => {
     if (!response.otpTracker) throw new Error('شناسه تأیید ورود دریافت نشد.');
     setStep({
       kind: 'otp',
-      username: values.username,
+      username: values.userName,
       otpTracker: response.otpTracker,
       maskedMobile: response.maskedMobile,
       expiresAt: otpDeadline(response.otpExpireTime),

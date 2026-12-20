@@ -1,7 +1,6 @@
 import { type PanelProfileDto } from './profile';
 import { ENDPOINTS } from '@/constant/endpoints';
 import { defaultErrorHandlers, http, httpClient } from '@/services/http';
-import { useAuthStore } from '@/store/useAuthStore';
 
 import {
   type AuthSessionResponse,
@@ -49,8 +48,7 @@ export const resendOtp = (otpTracker: string) =>
  * (۴۰۱ هم مودال پایان نشست را باز نمی‌کند).
  */
 export const logout = () =>
-  http.get<unknown>(ENDPOINTS.AUTH.LOGOUT, {
-    params: { Token: useAuthStore.getState().token },
+  http.post<unknown>(ENDPOINTS.AUTH.LOGOUT, undefined, {
     silent: true,
     onError: { 401: () => undefined },
   });
