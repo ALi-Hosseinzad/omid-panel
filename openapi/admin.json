@@ -20,7 +20,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptchaResponse"
+                }
+              }
+            }
           }
         },
         "operationId": "Authentication_Captcha_Get"
@@ -2449,6 +2456,24 @@
           },
           "isLogin": {
             "type": "boolean"
+          }
+        }
+      },
+      "CaptchaResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "image"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image": {
+            "type": "string",
+            "format": "byte",
+            "description": "Base64-encoded PNG"
           }
         }
       }

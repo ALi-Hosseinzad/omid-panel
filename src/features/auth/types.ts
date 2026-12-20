@@ -10,10 +10,7 @@ export type LoginFormValues = Omit<LoginRequest, 'captchaToken' | 'userName'> & 
   username: string;
 };
 
-export interface CaptchaResponse {
-  token: string;
-  base64Image: string;
-}
+export type { CaptchaResponse } from '@/api/generated/admin/adminApi.schemas';
 
 export interface AuthSessionResponse {
   token: string;

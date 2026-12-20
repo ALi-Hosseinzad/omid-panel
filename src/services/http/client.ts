@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 
 import { apiBaseFor, env, isAuthenticationV1 } from '@/config/env';
@@ -21,6 +21,12 @@ const parseBlobError = async (error: HttpError) => {
   } catch {
     error.response.data = {};
   }
+};
+
+// پاسخ‌های احراز هویت v1 ممکن است مستقیماً یا داخل data برگردند.
+export const unwrap = <T>({ data, config }: AxiosResponse<unknown>) => {
+  if (data && typeof data === 'object' && 'data' in data) return data.data as T;
+  return (isAuthenticationV1(config.url ?? '') && data !== '' ? data : undefined) as T;
 };
 
 export const httpClient = axios.create({

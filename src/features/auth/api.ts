@@ -1,10 +1,10 @@
+import { authenticationCaptchaGet } from '@/api/generated/admin';
 import { type PanelProfileDto } from './profile';
 import { ENDPOINTS } from '@/constant/endpoints';
-import { defaultErrorHandlers, http, httpClient } from '@/services/http';
+import { defaultErrorHandlers, http } from '@/services/http';
 
 import {
   type AuthSessionResponse,
-  type CaptchaResponse,
   type ChangePasswordRequest,
   type LoginRequest,
   type LoginResponse,
@@ -54,20 +54,12 @@ export const logout = () =>
   });
 
 export const getCaptcha = async (signal?: AbortSignal) => {
-  const { data: body } = await httpClient.get<CaptchaResponse | { data: CaptchaResponse }>(
-    ENDPOINTS.AUTH.CAPTCHA,
-    {
-      signal,
-      silent: true,
-      onError: { 401: () => undefined },
-    },
+  const captcha = await authenticationCaptchaGet(
+    { silent: true, onError: { 401: () => undefined } },
+    signal,
   );
-  const captcha = body && 'data' in body ? body.data : body;
-  if (!captcha?.token?.trim() || !captcha.base64Image?.trim()) {
-    throw new Error('پاسخ سرویس کپچا نامعتبر است.');
-  }
-  return {
-    captchaToken: captcha.token,
-    image: `data:image/png;base64,${captcha.base64Image.trim()}`,
-  };
+  const token = typeof captcha?.token === 'string' ? captcha.token.trim() : '';
+  const image = typeof captcha?.image === 'string' ? captcha.image.trim() : '';
+  if (!token || !image) throw new Error('پاسخ سرویس کپچا نامعتبر است.');
+  return { captchaToken: token, image: `data:image/png;base64,${image}` };
 };

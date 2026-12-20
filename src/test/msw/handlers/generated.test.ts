@@ -23,10 +23,11 @@ describe('mock handlers', () => {
       new Request(new URL(api(ENDPOINTS.AUTH.CAPTCHA), location.origin)),
     );
     const captchaBody = (await captchaResponse?.json()) as {
-      isSuccess: boolean;
-      data: { token: string };
+      token: string;
+      image: string;
     };
-    expect(captchaBody.isSuccess).toBe(true);
+    expect(captchaBody.image).toMatch(/^iVBOR/);
+    expect(captchaBody.token).toBeTruthy();
 
     const response = await getResponse(
       handlers,
@@ -36,7 +37,7 @@ describe('mock handlers', () => {
         body: JSON.stringify({
           userName: 'admin',
           password: 'admin',
-          captchaToken: captchaBody.data.token,
+          captchaToken: captchaBody.token,
           captchaValue: '24125',
         }),
       }),

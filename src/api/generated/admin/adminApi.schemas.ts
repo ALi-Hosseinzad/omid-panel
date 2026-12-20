@@ -221,6 +221,12 @@ export interface StepUpRequest {
   isLogin?: boolean;
 }
 
+export interface CaptchaResponse {
+  token: string;
+  /** Base64-encoded PNG */
+  image: string;
+}
+
 export type UserManagementAccessesGetParams = {
   term?: string;
   page?: number;

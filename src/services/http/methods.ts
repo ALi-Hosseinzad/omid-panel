@@ -3,7 +3,7 @@ import { saveAs } from 'file-saver';
 
 import { type ApiResponse } from '@/types/common';
 
-import { httpClient } from './client';
+import { httpClient, unwrap } from './client';
 
 export type RequestConfig = AxiosRequestConfig;
 
@@ -31,10 +31,6 @@ const toFormData = (payload: FormData | Record<string, unknown>) => {
   });
   return formData;
 };
-
-/** پاسخ بک‌اند همیشه `{ data, statusCode, message, isSuccess }` است؛ خروجی توابع فقط `data` است */
-const unwrap = <T>(res: { data: ApiResponse<T> | '' }) =>
-  (res.data ? res.data.data : undefined) as T;
 
 /** توابع پایه درخواست؛ خروجی مستقیماً `data` داخل پاسخ است */
 export const http = {
