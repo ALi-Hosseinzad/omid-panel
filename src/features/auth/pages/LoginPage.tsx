@@ -60,10 +60,15 @@ export const LoginPage = ({ username, onSubmit }: LoginPageProps) => {
       <Form<LoginFormValues>
         form={form}
         initialValues={{ username }}
-        onFinish={(values) => {
+        onFinish={({ username, ...values }) => {
           const value = values.captchaValue?.trim();
           if (captchaReady && value && !isPending) {
-            mutate({ ...values, captchaValue: value, captchaToken: captcha.data.captchaToken });
+            mutate({
+              userName: username,
+              ...values,
+              captchaValue: value,
+              captchaToken: captcha.data.captchaToken,
+            });
           }
         }}
         requiredMark={false}

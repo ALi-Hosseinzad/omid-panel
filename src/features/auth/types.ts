@@ -1,12 +1,14 @@
-/** بدنه ورود (LoginQuery) */
+/** بدنه ورود */
 export interface LoginRequest {
-  username: string;
+  userName: string;
   password: string;
   captchaToken: string;
   captchaValue: string;
 }
 
-export type LoginFormValues = Omit<LoginRequest, 'captchaToken'>;
+export type LoginFormValues = Omit<LoginRequest, 'captchaToken' | 'userName'> & {
+  username: string;
+};
 
 export interface CaptchaResponse {
   token: string;

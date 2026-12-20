@@ -23,7 +23,7 @@ let currentCaptchaToken: string | null = null;
 const OTP_CODE = '123456';
 const pendingOtpChallenges = new Map<string, { otpTracker: string; expiresAt: number }>();
 const passwordChangeTrackers = new Map<string, string>();
-const newTracker = () => globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-');
+const newTracker = () => globalThis.crypto.randomUUID();
 
 const issueOtp = (username: string) => {
   const otpTracker = newTracker();
@@ -57,7 +57,7 @@ export const authHandlers = [
       return json({ message: 'کد امنیتی اشتباه است.' }, { status: 400 });
     }
     const user = db.authUsers.find(
-      (item) => item.username === body.username && item.password === body.password,
+      (item) => item.username === body.userName && item.password === body.password,
     );
     if (!user) return json({ message: 'نام کاربری یا رمز عبور اشتباه است.' }, { status: 401 });
     if (user.mustChangePassword) {
@@ -125,7 +125,7 @@ export const authHandlers = [
     return json(issueOtp(entry[0]));
   }),
 
-  http.post(api('/identity/Authentication/MyPassword'), async ({ request }) => {
+  http.post(api(ENDPOINTS.AUTH.MY_PASSWORD), async ({ request }) => {
     const user = findUserByToken(request.headers.get('Authorization'));
     if (!user) return unauthorized();
     const { currentPassword, newPassword } = (await request.json()) as {
@@ -140,10 +140,9 @@ export const authHandlers = [
     return json(true);
   }),
 
-  http.get(api(ENDPOINTS.AUTH.LOGOUT), async ({ request }) => {
+  http.post(api(ENDPOINTS.AUTH.LOGOUT), async ({ request }) => {
     await delay(150);
-    const token = new URL(request.url).searchParams.get('Token');
-    return findUserByToken(`Bearer ${token}`) ? json(true) : unauthorized();
+    return findUserByToken(request.headers.get('Authorization')) ? json(true) : unauthorized();
   }),
 
   http.get(api(ENDPOINTS.AUTH.MAIN_MENU), async ({ request }) => {

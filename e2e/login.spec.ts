@@ -67,7 +67,7 @@ test('wrong credentials show an error', async ({ page }) => {
 test('login stays disabled when the captcha request fails and until a code is entered', async ({
   page,
 }) => {
-  await page.addInitScript(() => localStorage.setItem('mock-fail-once', 'Authentication/Generate'));
+  await page.addInitScript(() => localStorage.setItem('mock-fail-once', 'authentication/captcha'));
   await page.goto('/login');
 
   const message = 'دریافت تصویر کپچا ناموفق بود.';
@@ -149,7 +149,7 @@ test('mandatory password change requires signing in again with the new password'
   await expect(dialog.getByText('تکرار رمز عبور با رمز جدید یکسان نیست.')).toBeVisible();
   await dialog.getByLabel('تکرار رمز عبور جدید', { exact: true }).fill('new-branch-password1');
   await page.evaluate(() =>
-    localStorage.setItem('mock-fail-once', 'Authentication/LoginChangePassword'),
+    localStorage.setItem('mock-fail-once', 'authentication/login/change-password'),
   );
   await submit.click();
   await expect(page.locator('[data-sonner-toast]')).toBeVisible();

@@ -14,13 +14,14 @@ export const ENDPOINTS = {
     DOWNLOAD: (facilityNumber: string) => `/facility-contracts/${facilityNumber}/contract`,
   },
   AUTH: {
-    LOGIN: '/identity/Authentication/Login',
-    CHANGE_PASSWORD: '/identity/Authentication/LoginChangePassword',
-    VERIFY_OTP: '/identity/Authentication/LoginOtp',
-    RESEND_OTP: '/identity/Authentication/LoginOtp/Resend',
-    LOGOUT: '/identity/Authentication/Logout',
+    LOGIN: '/api/v1/authentication/login',
+    CHANGE_PASSWORD: '/api/v1/authentication/login/change-password',
+    VERIFY_OTP: '/api/v1/authentication/login/otp',
+    RESEND_OTP: '/api/v1/authentication/login/otp/resend',
+    MY_PASSWORD: '/api/v1/authentication/my-password',
+    LOGOUT: '/api/v1/authentication/logout',
     /** ساخت کپچا — در ماک هاردکد؛ در محیط تست از بک‌اند */
-    CAPTCHA: '/identity/Authentication/Generate',
+    CAPTCHA: '/api/v1/authentication/captcha',
     /** منوی سایدبار کاربر */
     MAIN_MENU: '/identity/Authentication/MainMenu',
   },

@@ -34,7 +34,7 @@ describe('mock handlers', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: 'admin',
+          userName: 'admin',
           password: 'admin',
           captchaToken: captchaBody.data.token,
           captchaValue: '24125',
