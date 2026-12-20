@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CaptchaResponse,
   ChangeMyPasswordRequest,
   LoginChangePasswordRequest,
   LoginOtpRequest,
@@ -58,7 +59,7 @@ export const authenticationCaptchaGet = (
 ) => {
 
 
-      return apiClient<void>(
+      return apiClient<CaptchaResponse>(
       {url: `/api/v1/authentication/captcha`, method: 'GET', signal
     },
       options);

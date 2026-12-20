@@ -1,4 +1,4 @@
-import { delay, http } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 
 import { ENDPOINTS } from '@/constant/endpoints';
 import { BRANCH_MENU_URLS, MOCK_MAIN_MENU } from '@/constant/mock';
@@ -40,9 +40,9 @@ export const authHandlers = [
   http.get(api(ENDPOINTS.AUTH.CAPTCHA), async () => {
     await delay(300);
     currentCaptchaToken = newTracker();
-    return json({
+    return HttpResponse.json({
       token: currentCaptchaToken,
-      base64Image: captchaPng,
+      image: captchaPng,
     } satisfies CaptchaResponse);
   }),
 

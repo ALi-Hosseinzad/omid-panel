@@ -20,7 +20,7 @@ files.forEach((file) => {
   if (source.includes(IMPORT)) return;
   let wrapped = source.replaceAll('HttpResponse.json(', 'json(');
   if (wrapped.includes('json(')) {
-    wrapped = wrapped.replace(/(import type \{\s*RequestHandlerOptions\s*\} from 'msw';)/, `$1\n${IMPORT}`);
+    wrapped = wrapped.replace(/(from 'msw';)/, `$1\n${IMPORT}`);
   }
   // اگر دیگر HttpResponse استفاده نمی‌شود از import حذف شود
   if (!/new HttpResponse|HttpResponse\./.test(wrapped)) {
