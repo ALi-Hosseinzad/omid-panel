@@ -35,6 +35,7 @@ export const httpClient = axios.create({
 /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
 httpClient.interceptors.request.use((config) => {
   config.headers.set(getClientHeaders());
+  if (config.url?.startsWith('/api/v1/authentication/')) config.headers.set('x-api-version', '1');
   const { token } = useAuthStore.getState();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

@@ -1,6 +1,6 @@
-/** بدنه ورود (LoginQuery) */
+/** بدنه ورود (LoginRequest) */
 export interface LoginRequest {
-  username: string;
+  userName: string;
   password: string;
   captchaToken: string;
   captchaValue: string;

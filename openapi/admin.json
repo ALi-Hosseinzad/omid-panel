@@ -13,56 +13,258 @@
     }
   ],
   "paths": {
-    "/gateway/identity/Authentication/Generate": {
+    "/api/v1/authentication/captcha": {
       "get": {
         "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
+          "Authentication"
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "OK"
           }
-        }
+        },
+        "operationId": "Authentication_Captcha_Get"
+      }
+    },
+    "/api/v1/authentication/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_Login_Post"
+      }
+    },
+    "/api/v1/authentication/login/change-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginChangePasswordRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginChangePasswordRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginChangePasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_LoginChangePassword_Post"
+      }
+    },
+    "/api/v1/authentication/login/otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_LoginOtp_Post"
+      }
+    },
+    "/api/v1/authentication/login/otp/resend": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendLoginOtpRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendLoginOtpRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendLoginOtpRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendLoginOtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_LoginOtpResend_Post"
+      }
+    },
+    "/api/v1/authentication/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_Logout_Post"
+      }
+    },
+    "/api/v1/authentication/my-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMyPasswordRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMyPasswordRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMyPasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMyPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_MyPassword_Post"
+      }
+    },
+    "/api/v1/authentication/step-up": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpRequest"
+              }
+            },
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "Authentication_StepUp_Post"
       }
     },
     "/gateway/identity/Authentication/MainMenu": {
@@ -110,420 +312,6 @@
             "description": "1.7"
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/Logout": {
-      "get": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "Token",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/MyPassword": {
-      "post": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeOwnPasswordRequest"
-              }
-            },
-            "text/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeOwnPasswordRequest"
-              }
-            },
-            "application/*+json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeOwnPasswordRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/Login": {
-      "post": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginQuery"
-              }
-            },
-            "text/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginQuery"
-              }
-            },
-            "application/*+json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginQuery"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/LoginOtp": {
-      "post": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginOtpQuery"
-              }
-            },
-            "text/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginOtpQuery"
-              }
-            },
-            "application/*+json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginOtpQuery"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/LoginOtp/Resend": {
-      "post": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendLoginOtpCommand"
-              }
-            },
-            "text/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendLoginOtpCommand"
-              }
-            },
-            "application/*+json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendLoginOtpCommand"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      }
-    },
-    "/gateway/identity/Authentication/LoginChangePassword": {
-      "post": {
-        "tags": [
-          "AuthenticationApi"
-        ],
-        "parameters": [
-          {
-            "name": "x-api-version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "DeviceInfo",
-            "in": "header",
-            "description": "DeviceInfo"
-          },
-          {
-            "name": "AppId",
-            "in": "header",
-            "description": "Android : 1; PWA:2"
-          },
-          {
-            "name": "DeviceTypeId",
-            "in": "header",
-            "description": "1"
-          },
-          {
-            "name": "DeviceId",
-            "in": "header",
-            "description": "0912****230"
-          },
-          {
-            "name": "AppLanguage",
-            "in": "header",
-            "description": "fa"
-          },
-          {
-            "name": "DeviceVersion",
-            "in": "header",
-            "description": "1.7"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginChangePasswordCommand"
-              }
-            },
-            "text/json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginChangePasswordCommand"
-              }
-            },
-            "application/*+json; x-api-version=2": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginChangePasswordCommand"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Success"
@@ -2128,20 +1916,6 @@
   },
   "components": {
     "schemas": {
-      "ChangeOwnPasswordRequest": {
-        "type": "object",
-        "properties": {
-          "currentPassword": {
-            "type": "string",
-            "nullable": true
-          },
-          "newPassword": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "CreateAccessCommand": {
         "type": "object",
         "properties": {
@@ -2268,66 +2042,6 @@
             "nullable": true
           },
           "token": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "LoginChangePasswordCommand": {
-        "type": "object",
-        "properties": {
-          "otpTracker": {
-            "type": "string",
-            "nullable": true
-          },
-          "newPassword": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "LoginOtpQuery": {
-        "type": "object",
-        "properties": {
-          "otpTracker": {
-            "type": "string",
-            "nullable": true
-          },
-          "code": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "LoginQuery": {
-        "type": "object",
-        "properties": {
-          "username": {
-            "type": "string",
-            "nullable": true
-          },
-          "password": {
-            "type": "string",
-            "nullable": true
-          },
-          "captchaToken": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "captchaValue": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ResendLoginOtpCommand": {
-        "type": "object",
-        "properties": {
-          "otpTracker": {
             "type": "string",
             "nullable": true
           }
@@ -2508,6 +2222,325 @@
           }
         },
         "additionalProperties": false
+      },
+      "ChangeMyPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CurrentUserModel": {
+        "required": [
+          "userName",
+          "nationalCode",
+          "birthDate"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            ]
+          },
+          "userName": {
+            "type": "string"
+          },
+          "tosanToken": {
+            "type": "string"
+          },
+          "nationalCode": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "bankCustomerNumber": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            ]
+          }
+        }
+      },
+      "RequestInfo": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "apiKey": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "mobileNumber": {
+            "type": "string"
+          },
+          "deviceInfo": {
+            "type": "string"
+          },
+          "userAgent": {
+            "type": "string"
+          },
+          "userTokenId": {
+            "type": "string"
+          },
+          "appId": {
+            "$ref": "#/components/schemas/AppEnum"
+          },
+          "deviceTypeId": {
+            "$ref": "#/components/schemas/DeviceTypeEnum"
+          },
+          "requestTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestUrl": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/LanguageTypeEnum"
+          },
+          "serviceStatus": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "format": "int32",
+                "nullable": true
+              },
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            ]
+          },
+          "responseModel": {},
+          "apiKeyInternal": {
+            "type": "string",
+            "nullable": true
+          },
+          "nationalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "accessToken": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AppEnum": {
+        "type": "integer"
+      },
+      "DeviceTypeEnum": {
+        "type": "integer"
+      },
+      "LanguageTypeEnum": {
+        "type": "integer"
+      },
+      "LoginChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "otpTracker": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newPassword": {
+            "type": "string"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LoginOtpRequest": {
+        "type": "object",
+        "properties": {
+          "otpTracker": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "captchaToken": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "captchaValue": {
+            "type": "string"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ResendLoginOtpRequest": {
+        "type": "object",
+        "properties": {
+          "otpTracker": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StepUpRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "currentUser": {
+            "oneOf": [
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/CurrentUserModel"
+              }
+            ]
+          },
+          "requestInfo": {
+            "$ref": "#/components/schemas/RequestInfo"
+          },
+          "isLogin": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "securitySchemes": {

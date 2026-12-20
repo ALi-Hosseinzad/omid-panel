@@ -59,7 +59,7 @@ export const LoginPage = ({ username, onSubmit }: LoginPageProps) => {
       </Typography>
       <Form<LoginFormValues>
         form={form}
-        initialValues={{ username }}
+        initialValues={{ userName: username }}
         onFinish={(values) => {
           const value = values.captchaValue?.trim();
           if (captchaReady && value && !isPending) {
@@ -68,7 +68,7 @@ export const LoginPage = ({ username, onSubmit }: LoginPageProps) => {
         }}
         requiredMark={false}
       >
-        <FormItem name="username" rules={[usernameRule]} label="نام کاربری" required>
+        <FormItem name="userName" rules={[usernameRule]} label="نام کاربری" required>
           <TextInput
             classNames={{ input: '[direction:ltr] text-left placeholder:text-right' }}
             maxLength={20}
