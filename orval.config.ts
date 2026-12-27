@@ -39,5 +39,5 @@ const common = (input: string, target: string) => ({
 });
 
 export default defineConfig({
-  admin: common('./openapi/admin.json', './src/api/generated/admin'),
+  identity: common('./openapi/identity.json', './src/api/generated/identity'),
 });

@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, EditOutlined, PlusOutlined, StopOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 import { type ColumnsType } from 'antd/es/table';
@@ -12,7 +12,7 @@ import { QUERY_KEYS } from '@/constant/queryKeys';
 import { useFetchBeforeOpen } from '@/hooks';
 import { toPersianDigits } from '@/utils/date';
 
-import { deleteUser, getUser, getUsers } from '../api';
+import { getUser, getUsers, setUserActive } from '../api';
 import { type User } from '../types';
 
 import { UserFormModal } from './UserFormModal';
@@ -22,7 +22,7 @@ const displayUserNumber = (value?: string | null) => (value ? toPersianDigits(va
 export const UsersTable = () => {
   const { page, pageSize, onPageChange } = usePaging();
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { modal } = App.useApp();
 
@@ -31,23 +31,24 @@ export const UsersTable = () => {
     queryFn: () => getUsers({ page, pageSize: pageSize }),
   });
 
-  const { mutate: remove } = useMutation({
-    mutationFn: deleteUser,
-    onSuccess: () => {
+  const { mutate: changeActive } = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      setUserActive(id, isActive),
+    onSuccess: (_data, { isActive }) => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS.ALL });
-      toast.success('کاربر حذف شد.');
+      toast.success(isActive ? 'کاربر فعال شد.' : 'کاربر غیرفعال شد.');
     },
   });
 
-  const openModal = (id: number | null) => {
+  const openModal = (id: string | null) => {
     setEditingId(id);
     setModalOpen(true);
   };
 
-  const details = useFetchBeforeOpen<number>();
+  const details = useFetchBeforeOpen<string>();
 
   /** ویرایش: جزئیات کاربر اول گرفته می‌شود؛ با خطا مودال باز نمی‌شود */
-  const openEdit = (id: number) =>
+  const openEdit = (id: string) =>
     void details.open(
       id,
       (client) =>
@@ -58,15 +59,19 @@ export const UsersTable = () => {
       () => openModal(id),
     );
 
-  const confirmDelete = (user: User) =>
+  const confirmToggle = (user: User) => {
+    const action = user.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی';
     modal.confirm({
-      title: `حذف کاربر «${user.fullName}»`,
-      content: `کاربر با نام کاربری «${user.userName}» حذف می‌شود و دیگر امکان ورود به سامانه را ندارد.`,
-      okText: 'حذف',
-      okButtonProps: { danger: true },
+      title: `${action} کاربر «${user.fullName}»`,
+      content: user.isActive
+        ? `کاربر با نام کاربری «${user.userName}» دیگر امکان ورود به سامانه را ندارد.`
+        : `کاربر با نام کاربری «${user.userName}» دوباره امکان ورود به سامانه را پیدا می‌کند.`,
+      okText: action,
+      okButtonProps: { danger: user.isActive },
       cancelText: 'انصراف',
-      onOk: () => remove(user.id),
+      onOk: () => changeActive({ id: user.id, isActive: !user.isActive }),
     });
+  };
 
   const columns: ColumnsType<User> = [
     { title: 'نام کاربری', dataIndex: 'userName' },
@@ -93,10 +98,10 @@ export const UsersTable = () => {
           <Button
             variant="secondary"
             size="small"
-            icon={<DeleteOutlined />}
-            onClick={() => confirmDelete(row)}
+            icon={row.isActive ? <StopOutlined /> : <CheckCircleOutlined />}
+            onClick={() => confirmToggle(row)}
           >
-            حذف
+            {row.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
           </Button>
         </div>
       ),

@@ -8,7 +8,9 @@ import { useThemeStore } from './useThemeStore';
 describe('resetSession', () => {
   it('resets every user store and the query cache but keeps the theme', () => {
     useAuthStore.setState({ token: 'abc', sessionExpired: true });
-    useProfileStore.getState().setProfile({ panelUserId: 1, userName: 'admin', fullName: 'مدیر' });
+    useProfileStore
+      .getState()
+      .setProfile({ panelUserId: '1', userName: 'admin', fullName: 'مدیر' });
     useThemeStore.getState().setMode('dark');
     queryClient.setQueryData(['main-menu'], []);
 

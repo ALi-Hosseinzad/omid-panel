@@ -24,11 +24,11 @@ const duplicate = () =>
     { status: 409 },
   );
 
-const isTaken = (userName: string, exceptId?: number) =>
+const isTaken = (userName: string, exceptId?: string) =>
   db.users.some((user) => user.userName === userName && user.id !== exceptId);
 
 /** نقش انتخاب‌شده (roleId) → roles پاسخ بک‌اند */
-const toRoles = (roleId: number | null) =>
+const toRoles = (roleId: string | null) =>
   MOCK_ROLES.filter((role) => role.id === roleId).map((role) => ({
     roleId: role.id,
     persianTitle: role.persianTitle,
@@ -69,12 +69,18 @@ export const userHandlers = [
     return json(paginate(MOCK_ROLES, request));
   }),
 
-  http.put(api(ENDPOINTS.USER_MANAGEMENT.USER_ACTIVE(':id')), async ({ params, request }) => {
-    await delay(200);
-    const user = db.users.find((item) => item.id === Number(params.id));
-    if (!user) return notFound();
-    user.isActive = new URL(request.url).searchParams.get('isActive') === 'true';
-    return json(true);
+  ...[true, false].map((isActive) => {
+    const path = isActive
+      ? ENDPOINTS.USER_MANAGEMENT.USER_ACTIVATE(':id')
+      : ENDPOINTS.USER_MANAGEMENT.USER_DEACTIVATE(':id');
+    return http.post(api(path), async ({ params, request }) => {
+      await delay(200);
+      const user = db.users.find((item) => item.id === params.id);
+      if (!user) return notFound();
+      user.isActive = isActive;
+      logAction(request, 'user', `${isActive ? 'فعال' : 'غیرفعال'}‌سازی کاربر: ${user.userName}`);
+      return json(true);
+    });
   }),
 
   http.get(api(ENDPOINTS.USER_MANAGEMENT.USERS), async ({ request }) => {
@@ -85,14 +91,14 @@ export const userHandlers = [
 
   http.get(api(ENDPOINTS.USER_MANAGEMENT.USER(':id')), async ({ params }) => {
     await delay(200);
-    const user = db.users.find((item) => item.id === Number(params.id));
+    const user = db.users.find((item) => item.id === params.id);
     return user ? json(withoutPassword(user)) : notFound();
   }),
 
   http.post(api(ENDPOINTS.USER_MANAGEMENT.USERS), async ({ request }) => {
     await delay(300);
     const { roleIds, ...fields } = (await request.json()) as Omit<UserPayload, 'roleId'> & {
-      roleIds: number[];
+      roleIds: string[];
     };
     const body = normalize(fields);
     if (!body.password) {
@@ -106,7 +112,7 @@ export const userHandlers = [
     const user = {
       ...body,
       roles: toRoles(roleIds?.[0] ?? null),
-      id: Math.max(0, ...db.users.map((item) => item.id)) + 1,
+      id: String(Math.max(0, ...db.users.map((item) => Number(item.id))) + 1),
       password: body.password,
       email: null,
       personId: null,
@@ -121,7 +127,7 @@ export const userHandlers = [
 
   http.put(api(ENDPOINTS.USER_MANAGEMENT.USER(':id')), async ({ params, request }) => {
     await delay(300);
-    const user = db.users.find((item) => item.id === Number(params.id));
+    const user = db.users.find((item) => item.id === params.id);
     if (!user) return notFound();
     const { password, ...body } = normalize((await request.json()) as UserPayload);
     if (password) {
@@ -136,23 +142,23 @@ export const userHandlers = [
     Object.assign(user, body, password ? { password } : {});
     logAction(request, 'user', `ویرایش کاربر: ${user.fullName} (${user.userName})`, {
       entity: 'user',
-      id: String(user.id),
+      id: user.id,
       before,
     });
     return json(withoutPassword(user));
   }),
 
-  http.put(api(ENDPOINTS.USER_MANAGEMENT.USER(':id') + '/Roles'), async ({ params, request }) => {
-    const user = db.users.find((item) => item.id === Number(params.id));
+  http.put(api(ENDPOINTS.USER_MANAGEMENT.USER_ROLES(':id')), async ({ params, request }) => {
+    const user = db.users.find((item) => item.id === params.id);
     if (!user) return notFound();
-    const { roleIds } = (await request.json()) as { roleIds: number[] };
+    const { roleIds } = (await request.json()) as { roleIds: string[] };
     user.roles = toRoles(roleIds?.[0] ?? null);
     return json(true);
   }),
   http.post(
-    api(ENDPOINTS.USER_MANAGEMENT.USER(':id') + '/ResetPassword'),
+    api(ENDPOINTS.USER_MANAGEMENT.USER_RESET_PASSWORD(':id')),
     async ({ params, request }) => {
-      const user = db.users.find((item) => item.id === Number(params.id));
+      const user = db.users.find((item) => item.id === params.id);
       if (!user) return notFound();
       const { newPassword } = (await request.json()) as { newPassword: string };
       const auth = db.authUsers.find((item) => item.profile.panelUserId === user.id);
@@ -166,15 +172,4 @@ export const userHandlers = [
       return json(true);
     },
   ),
-
-  http.delete(api(ENDPOINTS.USER_MANAGEMENT.USER(':id')), async ({ params, request }) => {
-    await delay(250);
-    if (db.users.length <= 1) {
-      return json({ message: 'حداقل یک کاربر باید در سامانه باقی بماند.' }, { status: 422 });
-    }
-    const removed = db.users.find((item) => item.id === Number(params.id));
-    db.users = db.users.filter((item) => item.id !== Number(params.id));
-    if (removed) logAction(request, 'user', `حذف کاربر: ${removed.userName}`);
-    return json(null);
-  }),
 ];

@@ -1,10 +1,10 @@
-import { authenticationCaptchaGet } from '@/api/generated/admin';
 import { type PanelProfileDto } from './profile';
 import { ENDPOINTS } from '@/constant/endpoints';
 import { defaultErrorHandlers, http } from '@/services/http';
 
 import {
   type AuthSessionResponse,
+  type CaptchaResponse,
   type ChangePasswordRequest,
   type LoginRequest,
   type LoginResponse,
@@ -20,7 +20,7 @@ export const login = (values: LoginRequest) =>
 const preLoginConfig = { onError: { 401: defaultErrorHandlers.default } };
 
 export const getProfile = (signal?: AbortSignal) =>
-  http.get<PanelProfileDto>('/identity/Panel/Profile', { signal });
+  http.get<PanelProfileDto>(ENDPOINTS.AUTH.PROFILE, { signal });
 
 export const changePassword = (values: ChangePasswordRequest) =>
   http.post(ENDPOINTS.AUTH.CHANGE_PASSWORD, values, preLoginConfig);
@@ -54,10 +54,11 @@ export const logout = () =>
   });
 
 export const getCaptcha = async (signal?: AbortSignal) => {
-  const captcha = await authenticationCaptchaGet(
-    { silent: true, onError: { 401: () => undefined } },
+  const captcha = await http.get<CaptchaResponse>(ENDPOINTS.AUTH.CAPTCHA, {
+    silent: true,
+    onError: { 401: () => undefined },
     signal,
-  );
+  });
   const token = typeof captcha?.token === 'string' ? captcha.token.trim() : '';
   const image = typeof captcha?.image === 'string' ? captcha.image.trim() : '';
   if (!token || !image) throw new Error('پاسخ سرویس کپچا نامعتبر است.');

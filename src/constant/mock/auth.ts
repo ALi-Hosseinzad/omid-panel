@@ -18,7 +18,7 @@ export const MOCK_USERS: MockUser[] = [
     mustChangePassword: true,
     token: 'mock-token-admin',
     profile: {
-      panelUserId: 1,
+      panelUserId: '1',
       userName: 'admin',
       fullName: 'مدیر سامانه',
       userCode: null,
@@ -36,7 +36,7 @@ export const MOCK_USERS: MockUser[] = [
     isBranch: true,
     mustChangePassword: true,
     profile: {
-      panelUserId: 2,
+      panelUserId: '2',
       userName: 'branch',
       fullName: 'کاربر شعبه',
       userCode: '399',

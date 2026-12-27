@@ -8,7 +8,7 @@ export interface MockManagedUser extends User {
 /** کاربران قابل مدیریت در صفحه «مدیریت کاربران» */
 export const MOCK_MANAGED_USERS: MockManagedUser[] = [
   {
-    id: 1,
+    id: '1',
     userName: 'admin',
     mobileNumber: '09120000001',
     nationalCode: '0012345660',
@@ -22,10 +22,10 @@ export const MOCK_MANAGED_USERS: MockManagedUser[] = [
     branchCode: '150000',
     branchName: 'ستاد مرکزی',
     companyId: null,
-    roles: [{ roleId: 1, persianTitle: 'مدیر سامانه', allowedScopeType: 0 }],
+    roles: [{ roleId: '1', persianTitle: 'مدیر سامانه', allowedScopeType: 0 }],
   },
   {
-    id: 2,
+    id: '2',
     userName: 'branch',
     mobileNumber: '09120000002',
     nationalCode: '0012345611',
@@ -39,11 +39,11 @@ export const MOCK_MANAGED_USERS: MockManagedUser[] = [
     branchCode: '150002',
     branchName: 'شعبه ونک',
     companyId: null,
-    roles: [{ roleId: 2, persianTitle: 'کاربر شعبه', allowedScopeType: 1 }],
+    roles: [{ roleId: '2', persianTitle: 'کاربر شعبه', allowedScopeType: 1 }],
   },
   // رکورد قدیمی برای تست نمایش خطای نام و موبایل هنگام ویرایش
   {
-    id: 3,
+    id: '3',
     userName: 'legacy.test',
     mobileNumber: '0912',
     nationalCode: '0012345628',
@@ -57,6 +57,6 @@ export const MOCK_MANAGED_USERS: MockManagedUser[] = [
     branchCode: '150003',
     branchName: 'شعبه آزمایشی',
     companyId: null,
-    roles: [{ roleId: 2, persianTitle: 'کاربر شعبه', allowedScopeType: 1 }],
+    roles: [{ roleId: '2', persianTitle: 'کاربر شعبه', allowedScopeType: 1 }],
   },
 ];

@@ -30,7 +30,7 @@ const addMissingPathParams = (path, operation) => {
 const ensureOperationId = (path, method, operation) => {
   if (!operation || typeof operation !== 'object' || operation.operationId) return;
   const segments = path
-    .replace(/^\/[^/]+\//, '')
+    .replace(/^\/(api\/v\d+|[^/]+)\//, '')
     .split('/')
     .filter(Boolean)
     .map((segment) => (segment.startsWith('{') ? 'ById' : segment));

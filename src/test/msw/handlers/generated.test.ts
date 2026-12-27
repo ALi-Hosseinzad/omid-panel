@@ -10,9 +10,7 @@ describe('mock handlers', () => {
   it('falls back to the generated mock for endpoints without a manual handler', async () => {
     const response = await getResponse(
       handlers,
-      new Request(
-        new URL(api('/identity/UserManagement/Accesses?Page=1&PageSize=5'), location.origin),
-      ),
+      new Request(new URL(api('/api/v1/permissions?Page=1&PageSize=5'), location.origin)),
     );
     expect(response?.status).toBe(200);
   });
