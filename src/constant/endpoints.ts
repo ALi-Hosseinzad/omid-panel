@@ -23,19 +23,17 @@ export const ENDPOINTS = {
     /** ساخت کپچا — در ماک هاردکد؛ در محیط تست از بک‌اند */
     CAPTCHA: '/api/v1/authentication/captcha',
     /** منوی سایدبار کاربر */
-    MAIN_MENU: '/identity/Authentication/MainMenu',
+    MAIN_MENU: '/api/v1/panel-access/main-menu',
+    PROFILE: '/api/v1/panel-access/me',
   },
   USER_MANAGEMENT: {
-    /** کاربران پنل: لیست و جزئیات در بک‌اند هست؛ ایجاد/ویرایش/حذف را بکند ندارد */
-    USERS: '/identity/UserManagement/PanelUsers',
-    USER: (id: number | string) => `/identity/UserManagement/PanelUsers/${id}`,
-    USER_ACTIVE: (id: number | string) => `/identity/UserManagement/PanelUsers/${id}/Active`,
-    ROLES: '/identity/UserManagement/Roles',
-    ROLE: (id: number | string) => `/identity/UserManagement/Roles/${id}`,
-    ACCESSES: '/identity/UserManagement/Accesses',
-    ACCESS: (id: number | string) => `/identity/UserManagement/Accesses/${id}`,
-    GROUPS: '/identity/UserManagement/Groups',
-    GROUP: (id: number | string) => `/identity/UserManagement/Groups/${id}`,
-    ACCESS_MATRIX: '/identity/UserManagement/AccessMatrix',
+    /** کاربران پنل؛ حذف در بک‌اند نیست و به‌جای آن فعال/غیرفعال‌سازی داریم */
+    USERS: '/api/v1/panel-users',
+    USER: (id: string) => `/api/v1/panel-users/${id}`,
+    USER_ROLES: (id: string) => `/api/v1/panel-users/${id}/roles`,
+    USER_RESET_PASSWORD: (id: string) => `/api/v1/panel-users/${id}/reset-password`,
+    USER_ACTIVATE: (id: string) => `/api/v1/panel-users/${id}/activate`,
+    USER_DEACTIVATE: (id: string) => `/api/v1/panel-users/${id}/deactivate`,
+    ROLES: '/api/v1/roles',
   },
 } as const;

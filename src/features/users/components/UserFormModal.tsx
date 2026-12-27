@@ -25,7 +25,7 @@ import { mobileNumberRule } from '../validation';
 interface UserFormModalProps {
   open: boolean;
   /** شناسه کاربر برای ویرایش؛ خالی = افزودن */
-  userId?: number | null;
+  userId?: string | null;
   onClose: () => void;
 }
 
@@ -54,8 +54,8 @@ export const UserFormModal = ({ open, userId, onClose }: UserFormModalProps) => 
   const isEdit = Boolean(userId);
 
   const { data: detail, isFetching } = useQuery({
-    queryKey: QUERY_KEYS.USERS.DETAIL(userId ?? 0),
-    queryFn: () => getUser(userId ?? 0),
+    queryKey: QUERY_KEYS.USERS.DETAIL(userId ?? ''),
+    queryFn: () => getUser(userId ?? ''),
     enabled: open && isEdit,
   });
 

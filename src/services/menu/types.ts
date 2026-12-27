@@ -2,8 +2,8 @@ import { type ComponentType } from 'react';
 
 /** آیتم منو در پاسخ Authentication/MainMenu */
 export interface MenuItemDto {
-  id: number;
-  parentId: number | null;
+  id: number | string;
+  parentId: number | string | null;
   title: string;
   enTitle: string | null;
   /** کلید اتصال به صفحه فرانت (مسیر واقعی از router خود ما می‌آید) */

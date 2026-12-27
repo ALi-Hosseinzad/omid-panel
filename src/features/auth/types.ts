@@ -10,7 +10,11 @@ export type LoginFormValues = Omit<LoginRequest, 'captchaToken' | 'userName'> & 
   username: string;
 };
 
-export type { CaptchaResponse } from '@/api/generated/admin/adminApi.schemas';
+/** پاسخ کپچا — در swagger جدید مدل آن تعریف نشده */
+export interface CaptchaResponse {
+  token?: string | null;
+  image?: string | null;
+}
 
 export interface AuthSessionResponse {
   token: string;

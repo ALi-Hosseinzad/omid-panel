@@ -1,5 +1,5 @@
 export interface PanelProfileDto {
-  panelUserId?: number;
+  panelUserId?: string;
   /** @nullable */
   userName?: string | null;
   /** @nullable */

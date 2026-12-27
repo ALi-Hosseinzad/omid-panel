@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 
-import { authenticationMyPasswordPost } from '@/api/generated/admin';
+import { authenticationMyPasswordPost } from '@/api/generated/identity';
 import { FormItem } from '@/component/form';
 import { PasswordInput } from '@/component/input';
 import { FormModal } from '@/component/modal';

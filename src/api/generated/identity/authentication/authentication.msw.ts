@@ -2,15 +2,10 @@
  * تولید خودکار با Orval از روی OpenAPI — دستی ویرایش نشود (npm run api:generate)
  */
 import {
-  faker
-} from '@faker-js/faker/locale/fa';
-
-import {
   HttpResponse,
   delay,
   http
 } from 'msw';
-import { json } from '@/test/msw/utils';
 import type {
   HttpResponseResolver,
   PathParams,
@@ -18,26 +13,21 @@ import type {
 } from 'msw';
 
 import type {
-  CaptchaResponse,
   ChangeMyPasswordRequest,
   LoginChangePasswordRequest,
   LoginOtpRequest,
   LoginRequest,
   ResendLoginOtpRequest,
   StepUpRequest
-} from '../adminApi.schemas';
+} from '../omidBankBackOfficeIdentityEndpointsHostV1.schemas';
 
 
-export const getAuthenticationCaptchaGetResponseMock = (overrideResponse: Partial<Extract<CaptchaResponse, object>> = {}): CaptchaResponse => ({token: faker.string.uuid(), image: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-
-export const getAuthenticationCaptchaGetMockHandler = (overrideResponse?: CaptchaResponse | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CaptchaResponse> | CaptchaResponse), options?: RequestHandlerOptions) => {
+export const getAuthenticationCaptchaGetMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.get('*/api/v1/authentication/captcha', async (info: Parameters<HttpResponseResolver>[0]) => {await delay(250);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
-
-    return json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getAuthenticationCaptchaGetResponseMock(),
+    return new HttpResponse(null,
       { status: 200
       })
   }, options)
@@ -112,17 +102,7 @@ export const getAuthenticationStepUpPostMockHandler = (overrideResponse?: void |
       })
   }, options)
 }
-
-export const getAuthenticationMainMenuGetMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.get('*/identity/Authentication/MainMenu', async (info: Parameters<HttpResponseResolver>[0]) => {await delay(250);
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-
-    return new HttpResponse(null,
-      { status: 200
-      })
-  }, options)
-}
-export const getAuthenticationApiMock = () => [
+export const getAuthenticationMock = () => [
   getAuthenticationCaptchaGetMockHandler(),
   getAuthenticationLoginPostMockHandler(),
   getAuthenticationLoginChangePasswordPostMockHandler(),
@@ -130,6 +110,5 @@ export const getAuthenticationApiMock = () => [
   getAuthenticationLoginOtpResendPostMockHandler(),
   getAuthenticationLogoutPostMockHandler(),
   getAuthenticationMyPasswordPostMockHandler(),
-  getAuthenticationStepUpPostMockHandler(),
-  getAuthenticationMainMenuGetMockHandler()
+  getAuthenticationStepUpPostMockHandler()
 ]

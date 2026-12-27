@@ -156,7 +156,7 @@ export const authHandlers = [
     );
   }),
 
-  http.get(api('/identity/Panel/Profile'), async ({ request }) => {
+  http.get(api(ENDPOINTS.AUTH.PROFILE), async ({ request }) => {
     await delay(200);
     const user = findUserByToken(request.headers.get('Authorization'));
     return user ? json(user.profile) : unauthorized();

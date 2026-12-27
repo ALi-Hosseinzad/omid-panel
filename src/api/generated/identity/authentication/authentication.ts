@@ -21,14 +21,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  CaptchaResponse,
   ChangeMyPasswordRequest,
   LoginChangePasswordRequest,
   LoginOtpRequest,
   LoginRequest,
   ResendLoginOtpRequest,
   StepUpRequest
-} from '../adminApi.schemas';
+} from '../omidBankBackOfficeIdentityEndpointsHostV1.schemas';
 
 import { apiClient } from '../../../../services/http/apiClient';
 import type { ErrorType , BodyType } from '../../../../services/http/apiClient';
@@ -59,7 +58,7 @@ export const authenticationCaptchaGet = (
 ) => {
 
 
-      return apiClient<CaptchaResponse>(
+      return apiClient<void>(
       {url: `/api/v1/authentication/captcha`, method: 'GET', signal
     },
       options);
@@ -146,7 +145,7 @@ export const authenticationLoginPost = (
 
       return apiClient<void>(
       {url: `/api/v1/authentication/login`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: loginRequest, signal
     },
       options);
@@ -207,7 +206,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return apiClient<void>(
       {url: `/api/v1/authentication/login/change-password`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: loginChangePasswordRequest, signal
     },
       options);
@@ -268,7 +267,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return apiClient<void>(
       {url: `/api/v1/authentication/login/otp`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: loginOtpRequest, signal
     },
       options);
@@ -329,7 +328,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return apiClient<void>(
       {url: `/api/v1/authentication/login/otp/resend`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: resendLoginOtpRequest, signal
     },
       options);
@@ -449,7 +448,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return apiClient<void>(
       {url: `/api/v1/authentication/my-password`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: changeMyPasswordRequest, signal
     },
       options);
@@ -510,7 +509,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return apiClient<void>(
       {url: `/api/v1/authentication/step-up`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
+      headers: {'Content-Type': 'application/json-patch+json', },
       data: stepUpRequest, signal
     },
       options);
@@ -563,88 +562,3 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAuthenticationStepUpPostMutationOptions(options), queryClient);
     }
-    export const authenticationMainMenuGet = (
-
- options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
-) => {
-
-
-      return apiClient<void>(
-      {url: `/identity/Authentication/MainMenu`, method: 'GET', signal
-    },
-      options);
-    }
-
-
-
-
-export const getAuthenticationMainMenuGetQueryKey = () => {
-    return [
-    `/identity/Authentication/MainMenu`
-    ] as const;
-    }
-
-
-export const getAuthenticationMainMenuGetQueryOptions = <TData = Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthenticationMainMenuGetQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authenticationMainMenuGet>>> = ({ signal }) => authenticationMainMenuGet(requestOptions, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthenticationMainMenuGetQueryResult = NonNullable<Awaited<ReturnType<typeof authenticationMainMenuGet>>>
-export type AuthenticationMainMenuGetQueryError = ErrorType<unknown>
-
-
-export function useAuthenticationMainMenuGet<TData = Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authenticationMainMenuGet>>,
-          TError,
-          Awaited<ReturnType<typeof authenticationMainMenuGet>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthenticationMainMenuGet<TData = Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authenticationMainMenuGet>>,
-          TError,
-          Awaited<ReturnType<typeof authenticationMainMenuGet>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthenticationMainMenuGet<TData = Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthenticationMainMenuGet<TData = Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationMainMenuGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthenticationMainMenuGetQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

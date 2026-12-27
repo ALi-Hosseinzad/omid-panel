@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 
 import { useQuery } from '@tanstack/react-query';
 import { getProfile } from '@/features/auth/api';
-import { getPanelProfileGetQueryKey } from '@/api/generated/admin';
+import { getPanelAccessMeGetQueryKey } from '@/api/generated/identity';
 
 import { FullPageLoading } from '@/component/loading';
 import { ROUTES } from '@/constant/routes';
@@ -18,7 +18,7 @@ export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
 
   const { data, isPending } = useQuery({
-    queryKey: getPanelProfileGetQueryKey(),
+    queryKey: getPanelAccessMeGetQueryKey(),
     queryFn: ({ signal }) => getProfile(signal),
     enabled: isAuthenticated && !profile,
   });
