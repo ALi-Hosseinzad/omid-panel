@@ -1,6 +1,9 @@
 import js from '@eslint/js';
 import esLintReact from '@eslint-react/eslint-plugin';
 import prettier from 'eslint-config-prettier';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import checkFile from 'eslint-plugin-check-file';
+import { importX } from 'eslint-plugin-import-x';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import sonarjs from 'eslint-plugin-sonarjs';
@@ -88,6 +91,40 @@ export default defineConfig([
       eqeqeq: ['error', 'always'],
       'prefer-const': 'error',
       'no-var': 'error',
+    },
+  },
+  // ---------- حساسیت به بزرگی و کوچکی حروف ----------
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: { 'import-x': importX },
+    settings: {
+      'import-x/resolver-next': [
+        createTypeScriptImportResolver({
+          project: './tsconfig*.json',
+          noWarnOnMultipleProjects: true,
+        }),
+      ],
+    },
+    rules: {
+      // مسیر import باید دقیقاً با حروف فایل روی دیسک یکی باشد
+      'import-x/no-unresolved': ['error', { caseSensitive: true, caseSensitiveStrict: true }],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/main.tsx', 'src/app/router/router.tsx', 'src/**/*.d.ts'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        {
+          'src/**/!(index).tsx': 'PASCAL_CASE',
+          'src/**/*.ts': 'CAMEL_CASE',
+        },
+        // پسوندهای میانی مثل .test در بررسی نام لحاظ نشوند
+        { ignoreMiddleExtensions: true },
+      ],
+      'check-file/folder-naming-convention': ['error', { 'src/**/': 'KEBAB_CASE' }],
     },
   },
   {
