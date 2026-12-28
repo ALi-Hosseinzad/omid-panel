@@ -7,6 +7,7 @@ import { Form, FormItem } from '@/component/form';
 import { SelectInput, TextAreaInput, TextInput } from '@/component/input';
 import { FormModal } from '@/component/modal';
 import { QUERY_KEYS } from '@/constant/queryKeys';
+import { getErrorMessage } from '@/services/http/errorHandler';
 import { type ApiErrorBody } from '@/types/common';
 import { toEnglishDigits } from '@/utils/date';
 
@@ -137,7 +138,12 @@ export const BranchFormModal = ({ open, branchId, onClose }: BranchFormModalProp
     onError: (error) => {
       if (isAxiosError<ApiErrorBody>(error) && error.response?.status === 409) {
         form.setFields([
-          { name: 'code', errors: error.response.data.errors?.code ?? ['تکراری است.'] },
+          {
+            name: 'code',
+            errors: error.response.data.error?.validationErrors?.code ?? [
+              getErrorMessage(error, ''),
+            ],
+          },
         ]);
       }
     },

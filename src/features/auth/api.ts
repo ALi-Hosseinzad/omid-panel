@@ -11,13 +11,11 @@ import {
   type VerifyOtpRequest,
 } from './types';
 
-export const login = (values: LoginRequest) =>
-  http.post<LoginResponse, LoginRequest>(ENDPOINTS.AUTH.LOGIN, values, {
-    // خطای ۴۰۱ در صفحه لاگین یعنی نام کاربری/رمز اشتباه — رفتار پیش‌فرض (خروج) اجرا نشود
-    onError: { 401: () => undefined },
-  });
-
+/** پیش از ورود، ۴۰۱ یعنی رد شدن درخواست (نه پایان نشست)؛ پیام سرور نمایش داده می‌شود */
 const preLoginConfig = { onError: { 401: defaultErrorHandlers.default } };
+
+export const login = (values: LoginRequest) =>
+  http.post<LoginResponse, LoginRequest>(ENDPOINTS.AUTH.LOGIN, values, preLoginConfig);
 
 export const getProfile = (signal?: AbortSignal) =>
   http.get<PanelProfileDto>(ENDPOINTS.AUTH.PROFILE, { signal });
@@ -31,8 +29,7 @@ export const verifyOtp = async (values: VerifyOtpRequest) => {
     values,
     preLoginConfig,
   );
-  const token = typeof data === 'string' ? data : data?.token;
-  if (!token?.trim()) throw new Error('توکن تأیید ورود دریافت نشد.');
+  const token = typeof data === 'string' ? data : data.token;
   return { token };
 };
 
@@ -55,12 +52,10 @@ export const logout = () =>
 
 export const getCaptcha = async (signal?: AbortSignal) => {
   const captcha = await http.get<CaptchaResponse>(ENDPOINTS.AUTH.CAPTCHA, {
-    silent: true,
-    onError: { 401: () => undefined },
+    onError: { 401: defaultErrorHandlers.default },
     signal,
   });
   const token = typeof captcha?.token === 'string' ? captcha.token.trim() : '';
   const image = typeof captcha?.image === 'string' ? captcha.image.trim() : '';
-  if (!token || !image) throw new Error('پاسخ سرویس کپچا نامعتبر است.');
   return { captchaToken: token, image: `data:image/png;base64,${image}` };
 };

@@ -68,13 +68,12 @@ describe('v1 authentication responses', () => {
     },
   );
 
-  it.each([{ image: '', token }, { image, token: null }, { data: null }])(
-    'rejects incomplete captcha responses (case %#)',
-    async (body) => {
-      respondWith(body);
-      await expect(getCaptcha()).rejects.toThrow('پاسخ سرویس کپچا نامعتبر است.');
-    },
-  );
+  it('rejects a 200 response whose isSuccess is false', async () => {
+    respondWith({ isSuccess: false, statusCode: 0, error: { message: 'x' }, data: null });
+    await expect(getCaptcha()).rejects.toMatchObject({
+      response: { data: { error: { message: 'x' } } },
+    });
+  });
 
   it('keeps direct login and OTP responses when no data envelope is present', async () => {
     const otpTracker = crypto.randomUUID();

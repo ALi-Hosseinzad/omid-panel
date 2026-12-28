@@ -1,4 +1,4 @@
-import axios, { type AxiosResponse } from 'axios';
+import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 
 import { apiBaseFor, env, isAuthenticationV1 } from '@/config/env';
@@ -52,8 +52,20 @@ httpClient.interceptors.request.use((config) => {
 
 httpClient.interceptors.response.use(
   (response) => {
-    const message = (response.data as Partial<ApiResponse<unknown>> | null)?.message;
-    if (response.config.successToast && message) toast.success(message);
+    const body = response.data as Partial<ApiResponse<unknown>> | null;
+    // پاسخ ۲۰۰ با isSuccess=false هم خطاست و از همان error handler رد می‌شود
+    if (body?.isSuccess === false) {
+      const error: HttpError = new AxiosError(
+        undefined,
+        AxiosError.ERR_BAD_RESPONSE,
+        response.config,
+        response.request,
+        response as HttpError['response'],
+      );
+      handleHttpError(error);
+      return Promise.reject(error);
+    }
+    if (response.config.successToast && body?.message) toast.success(body.message);
     return response;
   },
   async (error: HttpError) => {

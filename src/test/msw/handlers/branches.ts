@@ -61,7 +61,8 @@ const enrich = (body: BranchPayload, existing?: Branch): Branch => {
   };
 };
 
-const notFound = () => json({ message: 'شعبه یافت نشد.' }, { status: 404 });
+const notFound = () =>
+  json({ isSuccess: false, error: { message: 'شعبه یافت نشد.' } }, { status: 404 });
 
 export const branchHandlers = [
   http.get(api(ENDPOINTS.BRANCHES.STATUSES), async () => {
@@ -114,7 +115,13 @@ export const branchHandlers = [
     const body = (await request.json()) as BranchPayload;
     if (store().some((item) => item.code === toEnglishDigits(body.code))) {
       return json(
-        { message: 'کد شعبه تکراری است.', errors: { code: ['کد شعبه تکراری است.'] } },
+        {
+          isSuccess: false,
+          error: {
+            message: 'کد شعبه تکراری است.',
+            validationErrors: { code: ['کد شعبه تکراری است.'] },
+          },
+        },
         { status: 409 },
       );
     }
@@ -131,12 +138,21 @@ export const branchHandlers = [
     const body = (await request.json()) as BranchPayload;
     if (store().some((item) => item.id !== id && item.code === toEnglishDigits(body.code))) {
       return json(
-        { message: 'کد شعبه تکراری است.', errors: { code: ['کد شعبه تکراری است.'] } },
+        {
+          isSuccess: false,
+          error: {
+            message: 'کد شعبه تکراری است.',
+            validationErrors: { code: ['کد شعبه تکراری است.'] },
+          },
+        },
         { status: 409 },
       );
     }
     if (body.statusId === BRANCH_STATUS.MERGED && !body.mergeTargetBranchId) {
-      return json({ message: 'انتخاب شعبه مقصد ادغام الزامی است.' }, { status: 422 });
+      return json(
+        { isSuccess: false, error: { message: 'انتخاب شعبه مقصد ادغام الزامی است.' } },
+        { status: 422 },
+      );
     }
     const updated = enrich(body, store()[index]);
     store()[index] = updated;

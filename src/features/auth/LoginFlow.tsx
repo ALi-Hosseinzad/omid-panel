@@ -24,8 +24,12 @@ type LoginStep =
       maskedMobile: string | null;
     };
 
+/** زمان سرور UTC است ولی بدون `Z` می‌آید؛ بدون آن مرورگر آن را وقت محلی می‌خواند */
+const parseUtc = (value: string) =>
+  Date.parse(/(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`);
+
 const otpDeadline = (expiry?: string | null) =>
-  expiry === null || expiry === undefined ? Date.now() + 120_000 : Date.parse(expiry);
+  expiry === null || expiry === undefined ? Date.now() + 120_000 : parseUtc(expiry);
 
 export const LoginFlow = () => {
   const [step, setStep] = useState<LoginStep>({ kind: 'login', username: '' });
@@ -46,21 +50,17 @@ export const LoginFlow = () => {
   const submitCredentials = async (values: LoginRequest) => {
     const response = await login(values);
     if (response.mustChangePassword) {
-      if (!response.otpTracker?.trim()) {
-        throw new Error('شناسه تغییر رمز عبور دریافت نشد. دوباره وارد شوید.');
-      }
       setStep({
         kind: 'changePassword',
         username: values.userName,
-        otpTracker: response.otpTracker,
+        otpTracker: response.otpTracker ?? '',
       });
       return;
     }
-    if (!response.otpTracker) throw new Error('شناسه تأیید ورود دریافت نشد.');
     setStep({
       kind: 'otp',
       username: values.userName,
-      otpTracker: response.otpTracker,
+      otpTracker: response.otpTracker ?? '',
       maskedMobile: response.maskedMobile,
       expiresAt: otpDeadline(response.otpExpireTime),
     });

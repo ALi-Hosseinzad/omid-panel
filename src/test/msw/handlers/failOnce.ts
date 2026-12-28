@@ -26,5 +26,5 @@ export const failOnceHandler = http.all('*', ({ request }) => {
   if (!match) return;
   localStorage.setItem(MOCK_FAIL_KEY, list.filter((part) => part !== match).join(','));
   const status = Number(/^(\d{3}):/.exec(match)?.[1] ?? 500);
-  return json({ message: 'خطای شبیه‌سازی‌شده سرور' }, { status });
+  return json({ isSuccess: false, error: { message: 'خطای شبیه‌سازی‌شده سرور' } }, { status });
 });
