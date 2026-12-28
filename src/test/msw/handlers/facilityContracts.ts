@@ -51,7 +51,8 @@ export const facilityContractHandlers = [
     await delay(400);
     const facilityNumber = String(params.facilityNumber);
     const item = MOCK_FACILITY_CONTRACTS.find((row) => row.facilityNumber === facilityNumber);
-    if (!item) return json({ message: 'قرارداد یافت نشد.' }, { status: 404 });
+    if (!item)
+      return json({ isSuccess: false, error: { message: 'قرارداد یافت نشد.' } }, { status: 404 });
     const body = `%PDF-1.4 mock contract ${item.facilityNumber} ${item.fullName}`;
     return fileContent(body, `قرارداد-${facilityNumber}.pdf`, 'application/pdf');
   }),

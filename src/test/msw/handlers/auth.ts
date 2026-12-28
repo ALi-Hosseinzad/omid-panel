@@ -16,7 +16,8 @@ import { getNewPasswordError } from '@/utils/validation';
 import { db, findUserByToken } from '../db';
 import { api, json } from '../utils';
 
-const unauthorized = () => json({ message: 'ابتدا وارد سامانه شوید.' }, { status: 401 });
+const unauthorized = () =>
+  json({ isSuccess: false, error: { message: 'ابتدا وارد سامانه شوید.' } }, { status: 401 });
 
 const CAPTCHA_VALUE = '24125';
 let currentCaptchaToken: string | null = null;
@@ -54,12 +55,19 @@ export const authHandlers = [
       body.captchaToken !== currentCaptchaToken ||
       body.captchaValue !== CAPTCHA_VALUE
     ) {
-      return json({ message: 'کد امنیتی اشتباه است.' }, { status: 400 });
+      return json(
+        { isSuccess: false, error: { message: 'کد امنیتی اشتباه است.' } },
+        { status: 400 },
+      );
     }
     const user = db.authUsers.find(
       (item) => item.username === body.userName && item.password === body.password,
     );
-    if (!user) return json({ message: 'نام کاربری یا رمز عبور اشتباه است.' }, { status: 401 });
+    if (!user)
+      return json(
+        { isSuccess: false, error: { message: 'نام کاربری یا رمز عبور اشتباه است.' } },
+        { status: 401 },
+      );
     if (user.mustChangePassword) {
       const otpTracker = newTracker();
       passwordChangeTrackers.set(user.username, otpTracker);
@@ -89,9 +97,13 @@ export const authHandlers = [
         otpTracker &&
         passwordChangeTrackers.get(item.username) === otpTracker,
     );
-    if (!user) return json({ message: 'درخواست تغییر رمز نامعتبر است.' }, { status: 400 });
+    if (!user)
+      return json(
+        { isSuccess: false, error: { message: 'درخواست تغییر رمز نامعتبر است.' } },
+        { status: 400 },
+      );
     const error = getNewPasswordError(newPassword, user.password);
-    if (error) return json({ message: error }, { status: 422 });
+    if (error) return json({ isSuccess: false, error: { message: error } }, { status: 422 });
     user.password = newPassword;
     user.mustChangePassword = false;
     passwordChangeTrackers.delete(user.username);
@@ -102,14 +114,20 @@ export const authHandlers = [
     await delay(300);
     const { otpTracker, code } = (await request.json()) as VerifyOtpRequest;
     if (!otpTracker || code !== OTP_CODE) {
-      return json({ message: 'کد یک‌بارمصرف اشتباه است.' }, { status: 400 });
+      return json(
+        { isSuccess: false, error: { message: 'کد یک‌بارمصرف اشتباه است.' } },
+        { status: 400 },
+      );
     }
     const user = db.authUsers.find((item) => {
       const challenge = pendingOtpChallenges.get(item.username);
       return challenge?.otpTracker === otpTracker && challenge.expiresAt > Date.now();
     });
     if (!user) {
-      return json({ message: 'درخواست تأیید نامعتبر است. دوباره وارد شوید.' }, { status: 400 });
+      return json(
+        { isSuccess: false, error: { message: 'درخواست تأیید نامعتبر است. دوباره وارد شوید.' } },
+        { status: 400 },
+      );
     }
 
     pendingOtpChallenges.delete(user.username);
@@ -121,7 +139,11 @@ export const authHandlers = [
     const entry = [...pendingOtpChallenges].find(
       ([, challenge]) => challenge.otpTracker === otpTracker,
     );
-    if (!entry) return json({ message: 'درخواست نامعتبر است.' }, { status: 400 });
+    if (!entry)
+      return json(
+        { isSuccess: false, error: { message: 'درخواست نامعتبر است.' } },
+        { status: 400 },
+      );
     return json(issueOtp(entry[0]));
   }),
 
@@ -133,9 +155,12 @@ export const authHandlers = [
       newPassword: string;
     };
     if (currentPassword !== user.password)
-      return json({ message: 'رمز عبور نامعتبر است.' }, { status: 400 });
+      return json(
+        { isSuccess: false, error: { message: 'رمز عبور نامعتبر است.' } },
+        { status: 400 },
+      );
     const error = getNewPasswordError(newPassword, user.password);
-    if (error) return json({ message: error }, { status: 422 });
+    if (error) return json({ isSuccess: false, error: { message: error } }, { status: 422 });
     user.password = newPassword;
     return json(true);
   }),

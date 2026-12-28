@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 
 import { authenticationMyPasswordPost } from '@/api/generated/identity';
@@ -29,9 +28,6 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
       });
       toast.success('رمز عبور شما تغییر کرد.');
       await props.onPasswordChanged();
-    },
-    onError: (error) => {
-      if (!isAxiosError(error)) toast.error(error.message);
     },
   });
 

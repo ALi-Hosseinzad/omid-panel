@@ -91,4 +91,11 @@ describe('handleHttpError', () => {
     handleHttpError(makeError(401, { silent: true }));
     expect(useAuthStore.getState().sessionExpired).toBe(true);
   });
+
+  it('shows the server message from error.message', () => {
+    const error = makeError(400);
+    if (error.response) error.response.data = { error: { message: 'x' } };
+    handleHttpError(error);
+    expect(toast.error).toHaveBeenCalledWith('x', { id: ERROR_TOAST_ID });
+  });
 });

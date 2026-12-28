@@ -13,13 +13,17 @@ import { logAction } from '../audit';
 
 const withoutPassword = ({ password: _password, ...user }: MockManagedUser) => user;
 
-const notFound = () => json({ message: 'کاربر یافت نشد.' }, { status: 404 });
+const notFound = () =>
+  json({ isSuccess: false, error: { message: 'کاربر یافت نشد.' } }, { status: 404 });
 
 const duplicate = () =>
   json(
     {
-      message: 'این نام کاربری قبلاً ثبت شده است.',
-      errors: { userName: ['این نام کاربری قبلاً ثبت شده است.'] },
+      isSuccess: false,
+      error: {
+        message: 'این نام کاربری قبلاً ثبت شده است.',
+        validationErrors: { userName: ['این نام کاربری قبلاً ثبت شده است.'] },
+      },
     },
     { status: 409 },
   );
@@ -47,11 +51,14 @@ const normalize = (body: Omit<UserPayload, 'roleId'>) => ({
 
 const validateUserNumbers = (body: Pick<UserPayload, 'mobileNumber' | 'nationalCode'>) => {
   if (!mobileNumberRule.pattern.test(body.mobileNumber)) {
-    return json({ message: mobileNumberRule.message }, { status: 422 });
+    return json(
+      { isSuccess: false, error: { message: mobileNumberRule.message } },
+      { status: 422 },
+    );
   }
   const nationalCodeError = getNationalCodeError(body.nationalCode);
   if (nationalCodeError) {
-    return json({ message: nationalCodeError }, { status: 422 });
+    return json({ isSuccess: false, error: { message: nationalCodeError } }, { status: 422 });
   }
 };
 
@@ -102,10 +109,14 @@ export const userHandlers = [
     };
     const body = normalize(fields);
     if (!body.password) {
-      return json({ message: 'رمز عبور الزامی است.' }, { status: 422 });
+      return json(
+        { isSuccess: false, error: { message: 'رمز عبور الزامی است.' } },
+        { status: 422 },
+      );
     }
     const passwordError = getNewPasswordError(body.password);
-    if (passwordError) return json({ message: passwordError }, { status: 422 });
+    if (passwordError)
+      return json({ isSuccess: false, error: { message: passwordError } }, { status: 422 });
     const invalidNumbers = validateUserNumbers(body);
     if (invalidNumbers) return invalidNumbers;
     if (isTaken(body.userName)) return duplicate();
@@ -133,7 +144,7 @@ export const userHandlers = [
     if (password) {
       const auth = db.authUsers.find((item) => item.profile.panelUserId === user.id);
       const error = getNewPasswordError(password, auth?.password ?? user.password);
-      if (error) return json({ message: error }, { status: 422 });
+      if (error) return json({ isSuccess: false, error: { message: error } }, { status: 422 });
     }
     const invalidNumbers = validateUserNumbers(body);
     if (invalidNumbers) return invalidNumbers;
@@ -163,7 +174,7 @@ export const userHandlers = [
       const { newPassword } = (await request.json()) as { newPassword: string };
       const auth = db.authUsers.find((item) => item.profile.panelUserId === user.id);
       const error = getNewPasswordError(newPassword, auth?.password ?? user.password);
-      if (error) return json({ message: error }, { status: 422 });
+      if (error) return json({ isSuccess: false, error: { message: error } }, { status: 422 });
       user.password = newPassword;
       if (auth) {
         auth.password = newPassword;

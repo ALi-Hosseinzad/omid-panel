@@ -1,12 +1,8 @@
 import { captchaRule, usernameRule } from '@/utils/inputRules';
 import { LoginOutlined, ReloadOutlined, UserOutlined } from '@ant-design/icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
-import { useEffect } from 'react';
-import { toast } from 'sonner';
 
 import { Button } from '@/component/button';
-import { NoticeCard } from '@/component/card';
 import { Form, FormItem } from '@/component/form';
 import { PasswordInput, TextInput } from '@/component/input';
 import { Spinner } from '@/component/loading';
@@ -34,23 +30,13 @@ export const LoginPage = ({ username, onSubmit }: LoginPageProps) => {
   });
   const captchaReady = captcha.isSuccess && !captcha.isFetching;
 
-  useEffect(() => {
-    if (captcha.errorUpdatedAt) {
-      toast.error('دریافت تصویر کپچا ناموفق بود.', { id: 'captcha-error' });
-    }
-  }, [captcha.errorUpdatedAt]);
-
-  const { mutate, isPending, error } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: onSubmit,
-    onError: (error) => {
-      if (!isAxiosError(error)) toast.error(error.message);
-    },
   });
   const regenerateCaptcha = () => {
     form.setFieldValue('captchaValue', '');
     void captcha.refetch();
   };
-  const invalidCredentials = isAxiosError(error) && error.response?.status === 401;
 
   return (
     <>
@@ -116,9 +102,6 @@ export const LoginPage = ({ username, onSubmit }: LoginPageProps) => {
             }
           />
         </FormItem>
-        {invalidCredentials && (
-          <NoticeCard type="error">نام کاربری یا رمز عبور اشتباه است.</NoticeCard>
-        )}
         <Button
           variant="primary"
           htmlType="submit"

@@ -5,12 +5,11 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 import { type ErrorKey, type HttpError, type StatusErrorHandler } from './types';
 
-/** پیام خطا از فیلد `message` پاسخ (همان قالب پاسخ‌های بک‌اند) خوانده می‌شود */
+/** پیام خطا: `error.message` و اگر نبود اولین خطای `error.validationErrors` */
 export const getErrorMessage = (error: HttpError, fallback: string) => {
-  const data = error.response?.data;
-  if (data?.message) return data.message;
-  const firstFieldError = data?.errors ? Object.values(data.errors)[0]?.[0] : undefined;
-  return firstFieldError ?? fallback;
+  const body = error.response?.data?.error;
+  const firstFieldError = Object.values(body?.validationErrors ?? {})[0]?.[0];
+  return body?.message?.trim() || firstFieldError || fallback;
 };
 
 /** همه‌ی خطاها یک شناسه دارند تا هر خطای جدید جای قبلی را بگیرد و فقط آخرین خطا دیده شود */

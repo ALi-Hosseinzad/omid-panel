@@ -1,8 +1,6 @@
 import { ArrowRightOutlined, ReloadOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { useMutation } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 
 import { Button } from '@/component/button';
 import { Form } from '@/component/form';
@@ -23,9 +21,6 @@ export const OtpStep = ({ onSubmit, onBack, onResend, maskedMobile, expiresAt }:
   const [code, setCode] = useState('');
   const { mutate, isPending } = useMutation({
     mutationFn: onSubmit,
-    onError: (error) => {
-      if (!isAxiosError(error)) toast.error(error.message);
-    },
   });
   const [now, setNow] = useState(Date.now);
   const remaining = Math.max(0, Math.ceil((expiresAt - now) / 1000)) || 0;

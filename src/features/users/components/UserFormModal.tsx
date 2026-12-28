@@ -14,6 +14,7 @@ import { Form, FormItem } from '@/component/form';
 import { PasswordInput, SelectInput, TextInput } from '@/component/input';
 import { FormModal } from '@/component/modal';
 import { QUERY_KEYS } from '@/constant/queryKeys';
+import { getErrorMessage } from '@/services/http/errorHandler';
 import { nationalCodeRule, newPasswordRule } from '@/utils/validation';
 import { type ApiErrorBody } from '@/types/common';
 import { toEnglishDigits } from '@/utils/date';
@@ -72,7 +73,7 @@ export const UserFormModal = ({ open, userId, onClose }: UserFormModalProps) => 
   const { mutateAsync } = useMutation({
     mutationFn: async (values: UserPayload) => {
       if (!userId) return createUser(values, SAVE_CONFIG);
-      if (!detail) throw new Error('اطلاعات کاربر دریافت نشد.');
+      if (!detail) return Promise.reject();
       return updateUser(detail, values, SAVE_CONFIG);
     },
     onSuccess: () => {
@@ -81,7 +82,12 @@ export const UserFormModal = ({ open, userId, onClose }: UserFormModalProps) => 
     onError: (error) => {
       if (isAxiosError<ApiErrorBody>(error) && error.response?.status === 409) {
         form.setFields([
-          { name: 'userName', errors: error.response.data.errors?.userName ?? ['تکراری است.'] },
+          {
+            name: 'userName',
+            errors: error.response.data.error?.validationErrors?.userName ?? [
+              getErrorMessage(error, ''),
+            ],
+          },
         ]);
       }
     },
