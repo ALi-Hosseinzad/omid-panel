@@ -51,7 +51,11 @@ httpClient.interceptors.request.use((config) => {
 });
 
 httpClient.interceptors.response.use(
-  (response) => {
+  async (response) => {
+    // دانلودی که به‌جای فایل، JSON خطا با کد ۲۰۰ برگرداند
+    const raw: unknown = response.data;
+    if (raw instanceof Blob && raw.type.includes('json'))
+      response.data = JSON.parse(await raw.text()) as unknown;
     const body = response.data as Partial<ApiResponse<unknown>> | null;
     // پاسخ ۲۰۰ با isSuccess=false هم خطاست و از همان error handler رد می‌شود
     if (body?.isSuccess === false) {

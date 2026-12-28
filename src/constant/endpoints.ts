@@ -9,9 +9,10 @@ export const ENDPOINTS = {
     LOOKUP: '/base-info/branches/lookup',
   },
   FACILITY_CONTRACTS: {
-    LIST: '/facility-contracts',
-    TYPES: '/facility-contracts/types',
-    DOWNLOAD: (facilityNumber: string) => `/facility-contracts/${facilityNumber}/contract`,
+    LIST: '/facility/api/v1/admin/facility-contracts',
+    TYPES: '/facility/api/facility/all-types',
+    DOWNLOAD: (contractId: number | string) =>
+      `/facility/api/v1/admin/facility-contracts/${contractId}/download`,
   },
   AUTH: {
     LOGIN: '/api/v1/authentication/login',
