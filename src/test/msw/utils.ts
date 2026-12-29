@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
 
 import { apiBaseFor } from '@/config/env';
 
-export const api = (path: string) => `${apiBaseFor(path)}${path}`;
+export const api = (path: string) => `${apiBaseFor()}${path}`;
 
 /**
  * پاسخ ماک در همان قالب بک‌اند: `{ data, statusCode, message, isSuccess }`.

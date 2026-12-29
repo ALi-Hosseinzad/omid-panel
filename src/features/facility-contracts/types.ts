@@ -2,7 +2,7 @@ import { type PageParams } from '@/types/common';
 
 /** نوع تسهیلات برای سلکت فیلتر */
 export interface FacilityType {
-  id: number;
+  code: string;
   title: string;
 }
 
@@ -23,11 +23,11 @@ export interface FacilityContract {
 
 /** فیلترهای جستجو (کوئری آدرس) */
 export interface FacilityContractFilters {
-  facilityTypeId?: number;
+  facilityTypeCode?: string;
   facilityNumber?: string;
   branchCode?: string;
   nationalCode?: string;
-  mobile?: string;
+  mobileNumber?: string;
 }
 
 export type FacilityContractListParams = PageParams & FacilityContractFilters;

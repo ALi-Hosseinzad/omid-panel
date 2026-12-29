@@ -25,7 +25,7 @@ const singleLine = (value?: string | null) => (
 
 export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps) => {
   const { page, pageSize, onPageChange } = usePaging();
-  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<number | null>(null);
 
   const { data, isFetching, isError, refetch } = useQuery({
     queryKey: QUERY_KEYS.FACILITY_CONTRACTS.LIST(page, pageSize, filters),
@@ -34,7 +34,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
 
   const { mutate: download } = useMutation({
     mutationFn: downloadFacilityContract,
-    onMutate: (facilityNumber) => setDownloading(facilityNumber),
+    onMutate: (contract) => setDownloading(contract.id),
     onSettled: () => setDownloading(null),
   });
 
@@ -94,8 +94,8 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
           variant="outline"
           size="small"
           icon={<DownloadOutlined />}
-          loading={downloading === row.facilityNumber}
-          onClick={() => download(row.facilityNumber)}
+          loading={downloading === row.id}
+          onClick={() => download(row)}
         >
           دانلود قرارداد
         </Button>

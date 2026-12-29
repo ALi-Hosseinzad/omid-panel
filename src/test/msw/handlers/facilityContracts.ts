@@ -28,14 +28,14 @@ export const facilityContractHandlers = [
   http.get(api(ENDPOINTS.FACILITY_CONTRACTS.LIST), async ({ request }) => {
     await delay(300);
     const url = new URL(request.url);
-    const facilityTypeId = url.searchParams.get('facilityTypeId');
+    const facilityTypeCode = url.searchParams.get('facilityTypeCode');
     const facilityNumber = url.searchParams.get('facilityNumber');
     const branchCode = url.searchParams.get('branchCode');
     const nationalCode = url.searchParams.get('nationalCode');
-    const mobile = url.searchParams.get('mobile');
+    const mobile = url.searchParams.get('mobileNumber');
 
     const filtered = MOCK_FACILITY_CONTRACTS.filter((item) => {
-      if (facilityTypeId && item.facilityTypeId !== Number(facilityTypeId)) return false;
+      if (facilityTypeCode && String(item.facilityTypeId) !== facilityTypeCode) return false;
       if (!includesDigits(item.facilityNumber, facilityNumber)) return false;
       if (!includesDigits(item.branchCode, branchCode)) return false;
       if (!includesDigits(item.nationalCode, nationalCode)) return false;
@@ -47,13 +47,12 @@ export const facilityContractHandlers = [
     return json({ ...page, total: totalCount });
   }),
 
-  http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':facilityNumber')), async ({ params }) => {
+  http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':contractId')), async ({ params }) => {
     await delay(400);
-    const facilityNumber = String(params.facilityNumber);
-    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.facilityNumber === facilityNumber);
+    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.id === Number(params.contractId));
     if (!item)
       return json({ isSuccess: false, error: { message: 'قرارداد یافت نشد.' } }, { status: 404 });
     const body = `%PDF-1.4 mock contract ${item.facilityNumber} ${item.fullName}`;
-    return fileContent(body, `قرارداد-${facilityNumber}.pdf`, 'application/pdf');
+    return fileContent(body, `قرارداد-${item.facilityNumber}.pdf`, 'application/pdf');
   }),
 ];

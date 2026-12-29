@@ -35,7 +35,7 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
     parentId: 70,
     title: 'شعب',
     enTitle: 'Branches',
-    url: '/base-info/branches',
+    url: '/base/branches',
     iconName: 'mdi-bank',
     actionName: 'baseinfo.branches.read',
     controllerName: 'BaseInfo',
@@ -91,7 +91,7 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
     parentId: 40,
     title: 'مدیریت کاربران',
     enTitle: 'UserManagement',
-    url: '/facility/user-management',
+    url: '/access/users',
     iconName: 'mdi-account-cog',
     actionName: 'admin.users.read',
     controllerName: 'Facility',
@@ -106,8 +106,8 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
 export const BRANCH_MENU_URLS = [
   '/home',
   '/base-info',
-  '/base-info/branches',
+  '/base/branches',
   '/facilities',
   '/facility/contracts',
-  '/facility/user-management',
+  '/access/users',
 ];

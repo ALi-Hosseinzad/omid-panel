@@ -7,11 +7,11 @@ import { type FacilityContractFilters } from '../types';
 export const FacilityContractsPage = () => {
   const { params } = useQueryParams();
   const filters: FacilityContractFilters = {
-    facilityTypeId: params.facilityTypeId ? Number(params.facilityTypeId) : undefined,
+    facilityTypeCode: params.facilityTypeCode,
     facilityNumber: params.facilityNumber,
     branchCode: params.branchCode,
     nationalCode: params.nationalCode,
-    mobile: params.mobile,
+    mobileNumber: params.mobileNumber,
   };
 
   return (
