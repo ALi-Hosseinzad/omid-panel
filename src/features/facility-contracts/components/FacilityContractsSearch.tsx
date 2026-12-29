@@ -18,11 +18,11 @@ import {
 } from '../validation';
 
 const FILTER_KEYS = [
-  'facilityTypeId',
+  'facilityTypeCode',
   'facilityNumber',
   'branchCode',
   'nationalCode',
-  'mobile',
+  'mobileNumber',
 ] as const;
 
 /** جستجوی قراردادهای تسهیلات — مقادیر در کوئری آدرس نوشته می‌شوند */
@@ -65,18 +65,14 @@ export const FacilityContractsSearch = () => {
       onValuesChange={() => {
         void form.validateFields({ validateOnly: true }).finally(syncSearchDisabled);
       }}
-      parseQuery={(params) => ({
-        ...params,
-        facilityTypeId: params.facilityTypeId ? Number(params.facilityTypeId) : undefined,
-      })}
     >
-      <FormItem name="facilityTypeId" label="نوع تسهیلات">
+      <FormItem name="facilityTypeCode" label="نوع تسهیلات">
         <SelectInput
           allowClear
           placeholder="انتخاب نوع"
           loading={isFetching}
           onRetry={() => void refetch()}
-          options={(types ?? []).map((item) => ({ value: item.id, label: item.title }))}
+          options={(types ?? []).map((item) => ({ value: item.code, label: item.title }))}
         />
       </FormItem>
       <FormItem
@@ -104,7 +100,7 @@ export const FacilityContractsSearch = () => {
         <TextInput placeholder="کد ملی" maxLength={10} />
       </FormItem>
       <FormItem
-        name="mobile"
+        name="mobileNumber"
         label="موبایل"
         normalize={toEnglishDigits}
         rules={[optionalMobileRule]}

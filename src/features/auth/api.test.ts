@@ -25,7 +25,7 @@ it('uses v1 login and sends the logout token only in the authorization header', 
     useAuthStore.setState({ token: 'test-session' });
     await logout();
     const [start, end] = requests;
-    expect(start.baseURL).toBe(new URL(env.apiBaseUrl, window.location.origin).origin);
+    expect(start.baseURL).toBe(env.apiBaseUrl);
     expect(start.url).toBe('/api/v1/authentication/login');
     expect(start.headers.has('x-api-version')).toBe(false);
     expect(JSON.parse(start.data)).toEqual(credentials);

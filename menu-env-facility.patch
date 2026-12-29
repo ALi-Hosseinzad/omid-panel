@@ -1,0 +1,450 @@
+diff --git a/.env.development b/.env.development
+index a0f8bc2..150d5dd 100644
+--- a/.env.development
++++ b/.env.development
+@@ -1,8 +1,8 @@
+ VITE_APP_ENV=development
+ VITE_APP_TITLE=سامانه امید
+-VITE_API_BASE_URL=https://dev-api.omid.local/api/gateway
++VITE_API_BASE_URL=https://dev-api.omid.local
+ VITE_API_TIMEOUT=30000
+ VITE_ENABLE_MOCK=true
+-# فقط سرور Vite لوکال؛ کال API همچنان با ensureHttps به https می‌رود
++# فقط سرور Vite لوکال؛ آدرس API همان مقدار VITE_API_BASE_URL است
+ # روی staging/production مقدار HTTPS=true است
+ HTTPS=false
+diff --git a/.env.staging b/.env.staging
+index 49f12db..6caad94 100644
+--- a/.env.staging
++++ b/.env.staging
+@@ -1,6 +1,6 @@
+ VITE_APP_ENV=staging
+ VITE_APP_TITLE=سامانه امید - استیج
+-VITE_API_BASE_URL=https://api-stg.omid.local/gateway
++VITE_API_BASE_URL=https://api-admin-stg.abromid.ir
+ VITE_API_TIMEOUT=30000
+ VITE_ENABLE_MOCK=false
+ # استیج به بک‌اند واقعی وصل است؛ بدون https سرویس‌ها کار نمی‌کنند
+diff --git a/README.md b/README.md
+index 04f4206..5a08128 100644
+--- a/README.md
++++ b/README.md
+@@ -34,12 +34,12 @@ npm run build:stage  # بیلد staging
+ 
+ فایل‌های `.env.development`، `.env.staging` و `.env.production`:
+ 
+-| متغیر               | توضیح                          |
+-| ------------------- | ------------------------------ |
+-| `VITE_API_BASE_URL` | آدرس API (همراه با `/gateway`) |
+-| `VITE_API_TIMEOUT`  | تایم‌اوت درخواست (ms)          |
+-| `VITE_ENABLE_MOCK`  | فعال بودن ماک MSW              |
+-| `VITE_APP_TITLE`    | عنوان سامانه                   |
++| متغیر               | توضیح                                                                      |
++| ------------------- | -------------------------------------------------------------------------- |
++| `VITE_API_BASE_URL` | ریشه‌ی آدرس API (بدون `/gateway`؛ پیشوند سرویس‌ها طبق swagger در مسیر است) |
++| `VITE_API_TIMEOUT`  | تایم‌اوت درخواست (ms)                                                      |
++| `VITE_ENABLE_MOCK`  | فعال بودن ماک MSW                                                          |
++| `VITE_APP_TITLE`    | عنوان سامانه                                                               |
+ 
+ ## ساختار پوشه‌ها
+ 
+diff --git a/scripts/openapi/unwrap-envelope.mjs b/scripts/openapi/unwrap-envelope.mjs
+index fa607ee..bad62d3 100644
+--- a/scripts/openapi/unwrap-envelope.mjs
++++ b/scripts/openapi/unwrap-envelope.mjs
+@@ -30,23 +30,14 @@ const addMissingPathParams = (path, operation) => {
+ const ensureOperationId = (path, method, operation) => {
+   if (!operation || typeof operation !== 'object' || operation.operationId) return;
+   const segments = path
+-    .replace(/^\/(api\/v\d+|[^/]+)\//, '')
++    .replace(/^(\/gateway)?\/(api\/v\d+|[^/]+)\//, '')
+     .split('/')
+     .filter(Boolean)
+     .map((segment) => (segment.startsWith('{') ? 'ById' : segment));
+   operation.operationId = [...segments, method[0].toUpperCase() + method.slice(1)].join('_');
+ };
+ 
+-/** پیشوند `/gateway` جزو VITE_API_BASE_URL است و از مسیر سرویس‌ها حذف می‌شود */
+-const GATEWAY_PREFIX = /^\/gateway(?=\/)/;
+-
+-const stripGateway = (paths = {}) =>
+-  Object.fromEntries(
+-    Object.entries(paths).map(([path, item]) => [path.replace(GATEWAY_PREFIX, ''), item]),
+-  );
+-
+ export default (spec) => {
+-  spec.paths = stripGateway(spec.paths);
+   const schemas = spec.components?.schemas ?? {};
+   const isEnvelope = (schema) =>
+     schema?.type === 'object' && ENVELOPE_KEYS.every((key) => key in (schema.properties ?? {}));
+diff --git a/src/config/env.ts b/src/config/env.ts
+index 72ab2ea..16914ed 100644
+--- a/src/config/env.ts
++++ b/src/config/env.ts
+@@ -5,21 +5,15 @@ const readEnv = (key: keyof ImportMetaEnv, fallback = ''): string => {
+   return value ?? fallback;
+ };
+ 
+-/** بک‌اند فقط روی https پاسخ می‌دهد؛ حتی اگر در env با http نوشته شود اصلاح می‌شود */
+-const ensureHttps = (url: string) => url.replace(/^http:\/\//i, 'https://');
+-
+ export const isAuthenticationV1 = (path: string) => path.startsWith('/api/v1/authentication/');
+ 
+ export const env = {
+   appEnv: readEnv('VITE_APP_ENV', 'development') as AppEnv,
+   appTitle: readEnv('VITE_APP_TITLE', 'سامانه امید'),
+-  apiBaseUrl: ensureHttps(readEnv('VITE_API_BASE_URL')),
++  apiBaseUrl: readEnv('VITE_API_BASE_URL'),
+   apiTimeout: Number(readEnv('VITE_API_TIMEOUT', '30000')),
+   enableMock: readEnv('VITE_ENABLE_MOCK') === 'true',
+   isDev: import.meta.env.DEV,
+ } as const;
+ 
+-export const apiBaseFor = (path: string) =>
+-  isAuthenticationV1(path)
+-    ? new URL(env.apiBaseUrl, window.location.origin).origin
+-    : env.apiBaseUrl;
++export const apiBaseFor = () => env.apiBaseUrl;
+diff --git a/src/constant/endpoints.ts b/src/constant/endpoints.ts
+index dfee5bb..565b028 100644
+--- a/src/constant/endpoints.ts
++++ b/src/constant/endpoints.ts
+@@ -9,9 +9,10 @@ export const ENDPOINTS = {
+     LOOKUP: '/base-info/branches/lookup',
+   },
+   FACILITY_CONTRACTS: {
+-    LIST: '/facility-contracts',
+-    TYPES: '/facility-contracts/types',
+-    DOWNLOAD: (facilityNumber: string) => `/facility-contracts/${facilityNumber}/contract`,
++    LIST: '/gateway/facility/api/v1/admin/facility-contracts',
++    TYPES: '/gateway/facility/api/facility/all-types',
++    DOWNLOAD: (contractId: number | string) =>
++      `/gateway/facility/api/v1/admin/facility-contracts/${contractId}/download`,
+   },
+   AUTH: {
+     LOGIN: '/api/v1/authentication/login',
+diff --git a/src/constant/menu.test.ts b/src/constant/menu.test.ts
+index d369aaf..3ae5436 100644
+--- a/src/constant/menu.test.ts
++++ b/src/constant/menu.test.ts
+@@ -32,9 +32,9 @@ describe('buildMenu', () => {
+ 
+   it('hides inactive items, unknown urls and empty groups', () => {
+     const changed: Record<string, Partial<MenuItemDto>> = {
+-      '/facility/user-management': { isActive: false },
++      '/access/users': { isActive: false },
+       '/facility/contracts': { isActive: false },
+-      '/base-info/branches': { isActive: false },
++      '/base/branches': { isActive: false },
+     };
+     const menu = buildMenu(
+       MOCK_MAIN_MENU.map((item) => ({ ...item, ...(item.url ? changed[item.url] : undefined) })),
+diff --git a/src/constant/menu.ts b/src/constant/menu.ts
+index 322db8a..2d7224c 100644
+--- a/src/constant/menu.ts
++++ b/src/constant/menu.ts
+@@ -17,9 +17,9 @@ interface PageConfig {
+  */
+ const PAGES: Record<string, PageConfig> = {
+   '/home': { path: ROUTES.HOME, icon: HomeOutlined },
+-  '/facility/user-management': { path: ROUTES.USERS, icon: SafetyOutlined },
++  '/access/users': { path: ROUTES.USERS, icon: SafetyOutlined },
+   '/facility/contracts': { path: ROUTES.FACILITY_CONTRACTS, icon: FileTextOutlined },
+-  '/base-info/branches': { path: ROUTES.BRANCHES, icon: BankOutlined },
++  '/base/branches': { path: ROUTES.BRANCHES, icon: BankOutlined },
+ };
+ 
+ const isRoot = (item: MenuItemDto) => item.parentId === null || item.parentId === item.id;
+diff --git a/src/constant/mock/facilityContracts.ts b/src/constant/mock/facilityContracts.ts
+index cf8d917..2a10ad7 100644
+--- a/src/constant/mock/facilityContracts.ts
++++ b/src/constant/mock/facilityContracts.ts
+@@ -1,9 +1,9 @@
+ import { type FacilityContract, type FacilityType } from '@/features/facility-contracts/types';
+ 
+ export const MOCK_FACILITY_TYPES: FacilityType[] = [
+-  { id: 1, title: 'قرض‌الحسنه' },
+-  { id: 2, title: 'مرابحه' },
+-  { id: 3, title: 'جعاله' },
++  { code: '1', title: 'قرض‌الحسنه' },
++  { code: '2', title: 'مرابحه' },
++  { code: '3', title: 'جعاله' },
+ ];
+ 
+ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+diff --git a/src/constant/mock/menu.ts b/src/constant/mock/menu.ts
+index f8efb97..2d9e976 100644
+--- a/src/constant/mock/menu.ts
++++ b/src/constant/mock/menu.ts
+@@ -35,7 +35,7 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
+     parentId: 70,
+     title: 'شعب',
+     enTitle: 'Branches',
+-    url: '/base-info/branches',
++    url: '/base/branches',
+     iconName: 'mdi-bank',
+     actionName: 'baseinfo.branches.read',
+     controllerName: 'BaseInfo',
+@@ -91,7 +91,7 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
+     parentId: 40,
+     title: 'مدیریت کاربران',
+     enTitle: 'UserManagement',
+-    url: '/facility/user-management',
++    url: '/access/users',
+     iconName: 'mdi-account-cog',
+     actionName: 'admin.users.read',
+     controllerName: 'Facility',
+@@ -106,8 +106,8 @@ export const MOCK_MAIN_MENU: MenuItemDto[] = [
+ export const BRANCH_MENU_URLS = [
+   '/home',
+   '/base-info',
+-  '/base-info/branches',
++  '/base/branches',
+   '/facilities',
+   '/facility/contracts',
+-  '/facility/user-management',
++  '/access/users',
+ ];
+diff --git a/src/features/auth/api.test.ts b/src/features/auth/api.test.ts
+index 04a2443..77f2032 100644
+--- a/src/features/auth/api.test.ts
++++ b/src/features/auth/api.test.ts
+@@ -25,7 +25,7 @@ it('uses v1 login and sends the logout token only in the authorization header',
+     useAuthStore.setState({ token: 'test-session' });
+     await logout();
+     const [start, end] = requests;
+-    expect(start.baseURL).toBe(new URL(env.apiBaseUrl, window.location.origin).origin);
++    expect(start.baseURL).toBe(env.apiBaseUrl);
+     expect(start.url).toBe('/api/v1/authentication/login');
+     expect(start.headers.has('x-api-version')).toBe(false);
+     expect(JSON.parse(start.data)).toEqual(credentials);
+diff --git a/src/features/facility-contracts/api.ts b/src/features/facility-contracts/api.ts
+index 7bf77d6..14f5574 100644
+--- a/src/features/facility-contracts/api.ts
++++ b/src/features/facility-contracts/api.ts
+@@ -13,6 +13,6 @@ export const getFacilityTypes = () => http.get<FacilityType[]>(FACILITY_CONTRACT
+ export const getFacilityContracts = (params: FacilityContractListParams) =>
+   http.get<PaginatedResponse<FacilityContract>>(FACILITY_CONTRACTS.LIST, { params });
+ 
+-/** دانلود PDF قرارداد با ورودی شماره تسهیلات */
+-export const downloadFacilityContract = (facilityNumber: string) =>
+-  http.download(FACILITY_CONTRACTS.DOWNLOAD(facilityNumber), `قرارداد-${facilityNumber}.pdf`);
++/** دانلود PDF قرارداد با شناسه قرارداد */
++export const downloadFacilityContract = ({ id, facilityNumber }: FacilityContract) =>
++  http.download(FACILITY_CONTRACTS.DOWNLOAD(id), `قرارداد-${facilityNumber}.pdf`);
+diff --git a/src/features/facility-contracts/components/FacilityContractsSearch.tsx b/src/features/facility-contracts/components/FacilityContractsSearch.tsx
+index dbc4a5e..b65bbbb 100644
+--- a/src/features/facility-contracts/components/FacilityContractsSearch.tsx
++++ b/src/features/facility-contracts/components/FacilityContractsSearch.tsx
+@@ -18,11 +18,11 @@ import {
+ } from '../validation';
+ 
+ const FILTER_KEYS = [
+-  'facilityTypeId',
++  'facilityTypeCode',
+   'facilityNumber',
+   'branchCode',
+   'nationalCode',
+-  'mobile',
++  'mobileNumber',
+ ] as const;
+ 
+ /** جستجوی قراردادهای تسهیلات — مقادیر در کوئری آدرس نوشته می‌شوند */
+@@ -65,18 +65,14 @@ export const FacilityContractsSearch = () => {
+       onValuesChange={() => {
+         void form.validateFields({ validateOnly: true }).finally(syncSearchDisabled);
+       }}
+-      parseQuery={(params) => ({
+-        ...params,
+-        facilityTypeId: params.facilityTypeId ? Number(params.facilityTypeId) : undefined,
+-      })}
+     >
+-      <FormItem name="facilityTypeId" label="نوع تسهیلات">
++      <FormItem name="facilityTypeCode" label="نوع تسهیلات">
+         <SelectInput
+           allowClear
+           placeholder="انتخاب نوع"
+           loading={isFetching}
+           onRetry={() => void refetch()}
+-          options={(types ?? []).map((item) => ({ value: item.id, label: item.title }))}
++          options={(types ?? []).map((item) => ({ value: item.code, label: item.title }))}
+         />
+       </FormItem>
+       <FormItem
+@@ -104,7 +100,7 @@ export const FacilityContractsSearch = () => {
+         <TextInput placeholder="کد ملی" maxLength={10} />
+       </FormItem>
+       <FormItem
+-        name="mobile"
++        name="mobileNumber"
+         label="موبایل"
+         normalize={toEnglishDigits}
+         rules={[optionalMobileRule]}
+diff --git a/src/features/facility-contracts/components/FacilityContractsTable.tsx b/src/features/facility-contracts/components/FacilityContractsTable.tsx
+index 60e6b63..b5bf630 100644
+--- a/src/features/facility-contracts/components/FacilityContractsTable.tsx
++++ b/src/features/facility-contracts/components/FacilityContractsTable.tsx
+@@ -25,7 +25,7 @@ const singleLine = (value?: string | null) => (
+ 
+ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps) => {
+   const { page, pageSize, onPageChange } = usePaging();
+-  const [downloading, setDownloading] = useState<string | null>(null);
++  const [downloading, setDownloading] = useState<number | null>(null);
+ 
+   const { data, isFetching, isError, refetch } = useQuery({
+     queryKey: QUERY_KEYS.FACILITY_CONTRACTS.LIST(page, pageSize, filters),
+@@ -34,7 +34,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
+ 
+   const { mutate: download } = useMutation({
+     mutationFn: downloadFacilityContract,
+-    onMutate: (facilityNumber) => setDownloading(facilityNumber),
++    onMutate: (contract) => setDownloading(contract.id),
+     onSettled: () => setDownloading(null),
+   });
+ 
+@@ -94,8 +94,8 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
+           variant="outline"
+           size="small"
+           icon={<DownloadOutlined />}
+-          loading={downloading === row.facilityNumber}
+-          onClick={() => download(row.facilityNumber)}
++          loading={downloading === row.id}
++          onClick={() => download(row)}
+         >
+           دانلود قرارداد
+         </Button>
+diff --git a/src/features/facility-contracts/pages/FacilityContractsPage.tsx b/src/features/facility-contracts/pages/FacilityContractsPage.tsx
+index 39165e5..e724dd9 100644
+--- a/src/features/facility-contracts/pages/FacilityContractsPage.tsx
++++ b/src/features/facility-contracts/pages/FacilityContractsPage.tsx
+@@ -7,11 +7,11 @@ import { type FacilityContractFilters } from '../types';
+ export const FacilityContractsPage = () => {
+   const { params } = useQueryParams();
+   const filters: FacilityContractFilters = {
+-    facilityTypeId: params.facilityTypeId ? Number(params.facilityTypeId) : undefined,
++    facilityTypeCode: params.facilityTypeCode,
+     facilityNumber: params.facilityNumber,
+     branchCode: params.branchCode,
+     nationalCode: params.nationalCode,
+-    mobile: params.mobile,
++    mobileNumber: params.mobileNumber,
+   };
+ 
+   return (
+diff --git a/src/features/facility-contracts/types.ts b/src/features/facility-contracts/types.ts
+index 37366d0..5d239cb 100644
+--- a/src/features/facility-contracts/types.ts
++++ b/src/features/facility-contracts/types.ts
+@@ -2,7 +2,7 @@ import { type PageParams } from '@/types/common';
+ 
+ /** نوع تسهیلات برای سلکت فیلتر */
+ export interface FacilityType {
+-  id: number;
++  code: string;
+   title: string;
+ }
+ 
+@@ -23,11 +23,11 @@ export interface FacilityContract {
+ 
+ /** فیلترهای جستجو (کوئری آدرس) */
+ export interface FacilityContractFilters {
+-  facilityTypeId?: number;
++  facilityTypeCode?: string;
+   facilityNumber?: string;
+   branchCode?: string;
+   nationalCode?: string;
+-  mobile?: string;
++  mobileNumber?: string;
+ }
+ 
+ export type FacilityContractListParams = PageParams & FacilityContractFilters;
+diff --git a/src/services/http/client.ts b/src/services/http/client.ts
+index 7fd02ed..a48b4f6 100644
+--- a/src/services/http/client.ts
++++ b/src/services/http/client.ts
+@@ -1,7 +1,7 @@
+ import axios, { AxiosError, type AxiosResponse } from 'axios';
+ import { toast } from 'sonner';
+ 
+-import { apiBaseFor, env, isAuthenticationV1 } from '@/config/env';
++import { env, isAuthenticationV1 } from '@/config/env';
+ import { useAuthStore } from '@/store/useAuthStore';
+ import { type ApiResponse } from '@/types/common';
+ 
+@@ -40,18 +40,18 @@ export const httpClient = axios.create({
+ 
+ /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
+ httpClient.interceptors.request.use((config) => {
+-  if (config.url && isAuthenticationV1(config.url)) {
+-    config.baseURL = apiBaseFor(config.url);
+-  } else {
+-    config.headers.set(getClientHeaders());
+-  }
++  if (!config.url || !isAuthenticationV1(config.url)) config.headers.set(getClientHeaders());
+   const { token } = useAuthStore.getState();
+   if (token) config.headers.Authorization = `Bearer ${token}`;
+   return config;
+ });
+ 
+ httpClient.interceptors.response.use(
+-  (response) => {
++  async (response) => {
++    // دانلودی که به‌جای فایل، JSON خطا با کد ۲۰۰ برگرداند
++    const raw: unknown = response.data;
++    if (raw instanceof Blob && raw.type.includes('json'))
++      response.data = JSON.parse(await raw.text()) as unknown;
+     const body = response.data as Partial<ApiResponse<unknown>> | null;
+     // پاسخ ۲۰۰ با isSuccess=false هم خطاست و از همان error handler رد می‌شود
+     if (body?.isSuccess === false) {
+diff --git a/src/test/msw/handlers/facilityContracts.ts b/src/test/msw/handlers/facilityContracts.ts
+index c27856f..b3fbcdf 100644
+--- a/src/test/msw/handlers/facilityContracts.ts
++++ b/src/test/msw/handlers/facilityContracts.ts
+@@ -28,14 +28,14 @@ export const facilityContractHandlers = [
+   http.get(api(ENDPOINTS.FACILITY_CONTRACTS.LIST), async ({ request }) => {
+     await delay(300);
+     const url = new URL(request.url);
+-    const facilityTypeId = url.searchParams.get('facilityTypeId');
++    const facilityTypeCode = url.searchParams.get('facilityTypeCode');
+     const facilityNumber = url.searchParams.get('facilityNumber');
+     const branchCode = url.searchParams.get('branchCode');
+     const nationalCode = url.searchParams.get('nationalCode');
+-    const mobile = url.searchParams.get('mobile');
++    const mobile = url.searchParams.get('mobileNumber');
+ 
+     const filtered = MOCK_FACILITY_CONTRACTS.filter((item) => {
+-      if (facilityTypeId && item.facilityTypeId !== Number(facilityTypeId)) return false;
++      if (facilityTypeCode && String(item.facilityTypeId) !== facilityTypeCode) return false;
+       if (!includesDigits(item.facilityNumber, facilityNumber)) return false;
+       if (!includesDigits(item.branchCode, branchCode)) return false;
+       if (!includesDigits(item.nationalCode, nationalCode)) return false;
+@@ -47,13 +47,12 @@ export const facilityContractHandlers = [
+     return json({ ...page, total: totalCount });
+   }),
+ 
+-  http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':facilityNumber')), async ({ params }) => {
++  http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':contractId')), async ({ params }) => {
+     await delay(400);
+-    const facilityNumber = String(params.facilityNumber);
+-    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.facilityNumber === facilityNumber);
++    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.id === Number(params.contractId));
+     if (!item)
+       return json({ isSuccess: false, error: { message: 'قرارداد یافت نشد.' } }, { status: 404 });
+     const body = `%PDF-1.4 mock contract ${item.facilityNumber} ${item.fullName}`;
+-    return fileContent(body, `قرارداد-${facilityNumber}.pdf`, 'application/pdf');
++    return fileContent(body, `قرارداد-${item.facilityNumber}.pdf`, 'application/pdf');
+   }),
+ ];
+diff --git a/src/test/msw/utils.ts b/src/test/msw/utils.ts
+index 30ae061..423c781 100644
+--- a/src/test/msw/utils.ts
++++ b/src/test/msw/utils.ts
+@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
+ 
+ import { apiBaseFor } from '@/config/env';
+ 
+-export const api = (path: string) => `${apiBaseFor(path)}${path}`;
++export const api = (path: string) => `${apiBaseFor()}${path}`;
+ 
+ /**
+  * پاسخ ماک در همان قالب بک‌اند: `{ data, statusCode, message, isSuccess }`.

@@ -17,9 +17,9 @@ interface PageConfig {
  */
 const PAGES: Record<string, PageConfig> = {
   '/home': { path: ROUTES.HOME, icon: HomeOutlined },
-  '/facility/user-management': { path: ROUTES.USERS, icon: SafetyOutlined },
+  '/access/users': { path: ROUTES.USERS, icon: SafetyOutlined },
   '/facility/contracts': { path: ROUTES.FACILITY_CONTRACTS, icon: FileTextOutlined },
-  '/base-info/branches': { path: ROUTES.BRANCHES, icon: BankOutlined },
+  '/base/branches': { path: ROUTES.BRANCHES, icon: BankOutlined },
 };
 
 const isRoot = (item: MenuItemDto) => item.parentId === null || item.parentId === item.id;

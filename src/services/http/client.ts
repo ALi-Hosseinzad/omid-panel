@@ -1,7 +1,7 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 
-import { apiBaseFor, env, isAuthenticationV1 } from '@/config/env';
+import { env, isAuthenticationV1 } from '@/config/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { type ApiResponse } from '@/types/common';
 
@@ -40,18 +40,18 @@ export const httpClient = axios.create({
 
 /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
 httpClient.interceptors.request.use((config) => {
-  if (config.url && isAuthenticationV1(config.url)) {
-    config.baseURL = apiBaseFor(config.url);
-  } else {
-    config.headers.set(getClientHeaders());
-  }
+  if (!config.url || !isAuthenticationV1(config.url)) config.headers.set(getClientHeaders());
   const { token } = useAuthStore.getState();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 httpClient.interceptors.response.use(
-  (response) => {
+  async (response) => {
+    // دانلودی که به‌جای فایل، JSON خطا با کد ۲۰۰ برگرداند
+    const raw: unknown = response.data;
+    if (raw instanceof Blob && raw.type.includes('json'))
+      response.data = JSON.parse(await raw.text()) as unknown;
     const body = response.data as Partial<ApiResponse<unknown>> | null;
     // پاسخ ۲۰۰ با isSuccess=false هم خطاست و از همان error handler رد می‌شود
     if (body?.isSuccess === false) {

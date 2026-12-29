@@ -13,6 +13,6 @@ export const getFacilityTypes = () => http.get<FacilityType[]>(FACILITY_CONTRACT
 export const getFacilityContracts = (params: FacilityContractListParams) =>
   http.get<PaginatedResponse<FacilityContract>>(FACILITY_CONTRACTS.LIST, { params });
 
-/** دانلود PDF قرارداد با ورودی شماره تسهیلات */
-export const downloadFacilityContract = (facilityNumber: string) =>
-  http.download(FACILITY_CONTRACTS.DOWNLOAD(facilityNumber), `قرارداد-${facilityNumber}.pdf`);
+/** دانلود PDF قرارداد با شناسه قرارداد */
+export const downloadFacilityContract = ({ id, facilityNumber }: FacilityContract) =>
+  http.download(FACILITY_CONTRACTS.DOWNLOAD(id), `قرارداد-${facilityNumber}.pdf`);

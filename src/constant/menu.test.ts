@@ -32,9 +32,9 @@ describe('buildMenu', () => {
 
   it('hides inactive items, unknown urls and empty groups', () => {
     const changed: Record<string, Partial<MenuItemDto>> = {
-      '/facility/user-management': { isActive: false },
+      '/access/users': { isActive: false },
       '/facility/contracts': { isActive: false },
-      '/base-info/branches': { isActive: false },
+      '/base/branches': { isActive: false },
     };
     const menu = buildMenu(
       MOCK_MAIN_MENU.map((item) => ({ ...item, ...(item.url ? changed[item.url] : undefined) })),

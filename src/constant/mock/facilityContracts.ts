@@ -1,9 +1,9 @@
 import { type FacilityContract, type FacilityType } from '@/features/facility-contracts/types';
 
 export const MOCK_FACILITY_TYPES: FacilityType[] = [
-  { id: 1, title: 'قرض‌الحسنه' },
-  { id: 2, title: 'مرابحه' },
-  { id: 3, title: 'جعاله' },
+  { code: '1', title: 'قرض‌الحسنه' },
+  { code: '2', title: 'مرابحه' },
+  { code: '3', title: 'جعاله' },
 ];
 
 export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
