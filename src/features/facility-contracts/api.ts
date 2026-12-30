@@ -14,5 +14,5 @@ export const getFacilityContracts = (params: FacilityContractListParams) =>
   http.get<PaginatedResponse<FacilityContract>>(FACILITY_CONTRACTS.LIST, { params });
 
 /** دانلود PDF قرارداد با شناسه قرارداد */
-export const downloadFacilityContract = ({ id, facilityNumber }: FacilityContract) =>
-  http.download(FACILITY_CONTRACTS.DOWNLOAD(id), `قرارداد-${facilityNumber}.pdf`);
+export const downloadFacilityContract = ({ contractId, facilityNumber }: FacilityContract) =>
+  http.download(FACILITY_CONTRACTS.DOWNLOAD(contractId), `قرارداد-${facilityNumber}.pdf`);

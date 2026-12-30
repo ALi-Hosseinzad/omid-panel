@@ -34,7 +34,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
 
   const { mutate: download } = useMutation({
     mutationFn: downloadFacilityContract,
-    onMutate: (contract) => setDownloading(contract.id),
+    onMutate: (contract) => setDownloading(contract.contractId),
     onSettled: () => setDownloading(null),
   });
 
@@ -94,7 +94,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
           variant="outline"
           size="small"
           icon={<DownloadOutlined />}
-          loading={downloading === row.id}
+          loading={downloading === row.contractId}
           onClick={() => download(row)}
         >
           دانلود قرارداد
@@ -108,7 +108,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
       fill
       columns={columns}
       dataSource={data?.items}
-      rowKey="id"
+      rowKey="contractId"
       loading={isFetching}
       error={isError}
       onRetry={() => void refetch()}

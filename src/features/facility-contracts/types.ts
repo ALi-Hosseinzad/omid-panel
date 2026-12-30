@@ -8,7 +8,7 @@ export interface FacilityType {
 
 /** یک ردیف لیست قراردادهای تسهیلات */
 export interface FacilityContract {
-  id: number;
+  contractId: number;
   fullName: string;
   facilityNumber: string;
   facilityTypeId: number;

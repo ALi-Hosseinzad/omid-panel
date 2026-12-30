@@ -8,7 +8,7 @@ export const MOCK_FACILITY_TYPES: FacilityType[] = [
 
 export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
   {
-    id: 1,
+    contractId: 1,
     fullName: 'علی رضایی',
     facilityNumber: '140401001',
     facilityTypeId: 1,
@@ -21,7 +21,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-001',
   },
   {
-    id: 2,
+    contractId: 2,
     fullName: 'مریم احمدی',
     facilityNumber: '140401002',
     facilityTypeId: 2,
@@ -34,7 +34,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-002',
   },
   {
-    id: 3,
+    contractId: 3,
     fullName: 'حسین محمدی',
     facilityNumber: '140402010',
     facilityTypeId: 1,
@@ -47,7 +47,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-010',
   },
   {
-    id: 4,
+    contractId: 4,
     fullName: 'زهرا کریمی',
     facilityNumber: '140403020',
     facilityTypeId: 3,
@@ -60,7 +60,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-020',
   },
   {
-    id: 5,
+    contractId: 5,
     fullName: 'رضا نوری',
     facilityNumber: '140403021',
     facilityTypeId: 2,
@@ -73,7 +73,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-021',
   },
   {
-    id: 6,
+    contractId: 6,
     fullName: 'سارا موسوی',
     facilityNumber: '140404030',
     facilityTypeId: 1,
@@ -86,7 +86,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-030',
   },
   {
-    id: 7,
+    contractId: 7,
     fullName: 'امیر حسینی',
     facilityNumber: '140405040',
     facilityTypeId: 2,
@@ -99,7 +99,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-040',
   },
   {
-    id: 8,
+    contractId: 8,
     fullName: 'فاطمه جعفری',
     facilityNumber: '140405041',
     facilityTypeId: 3,
@@ -112,7 +112,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-041',
   },
   {
-    id: 9,
+    contractId: 9,
     fullName: 'مهدی اکبری',
     facilityNumber: '140406050',
     facilityTypeId: 1,
@@ -125,7 +125,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-050',
   },
   {
-    id: 10,
+    contractId: 10,
     fullName: 'نرگس صالحی',
     facilityNumber: '140406051',
     facilityTypeId: 2,
@@ -138,7 +138,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-051',
   },
   {
-    id: 11,
+    contractId: 11,
     fullName: 'کامران قربانی',
     facilityNumber: '140407060',
     facilityTypeId: 1,
@@ -151,7 +151,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
     contractNumber: 'C-1404-060',
   },
   {
-    id: 12,
+    contractId: 12,
     fullName: 'لیلا مرادی',
     facilityNumber: '140407061',
     facilityTypeId: 3,

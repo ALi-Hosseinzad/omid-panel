@@ -1,0 +1,183 @@
+diff --git a/src/constant/mock/facilityContracts.ts b/src/constant/mock/facilityContracts.ts
+index 2a10ad7..c43835e 100644
+--- a/src/constant/mock/facilityContracts.ts
++++ b/src/constant/mock/facilityContracts.ts
+@@ -8,7 +8,7 @@ export const MOCK_FACILITY_TYPES: FacilityType[] = [
+ 
+ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+   {
+-    id: 1,
++    contractId: 1,
+     fullName: 'علی رضایی',
+     facilityNumber: '140401001',
+     facilityTypeId: 1,
+@@ -21,7 +21,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-001',
+   },
+   {
+-    id: 2,
++    contractId: 2,
+     fullName: 'مریم احمدی',
+     facilityNumber: '140401002',
+     facilityTypeId: 2,
+@@ -34,7 +34,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-002',
+   },
+   {
+-    id: 3,
++    contractId: 3,
+     fullName: 'حسین محمدی',
+     facilityNumber: '140402010',
+     facilityTypeId: 1,
+@@ -47,7 +47,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-010',
+   },
+   {
+-    id: 4,
++    contractId: 4,
+     fullName: 'زهرا کریمی',
+     facilityNumber: '140403020',
+     facilityTypeId: 3,
+@@ -60,7 +60,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-020',
+   },
+   {
+-    id: 5,
++    contractId: 5,
+     fullName: 'رضا نوری',
+     facilityNumber: '140403021',
+     facilityTypeId: 2,
+@@ -73,7 +73,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-021',
+   },
+   {
+-    id: 6,
++    contractId: 6,
+     fullName: 'سارا موسوی',
+     facilityNumber: '140404030',
+     facilityTypeId: 1,
+@@ -86,7 +86,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-030',
+   },
+   {
+-    id: 7,
++    contractId: 7,
+     fullName: 'امیر حسینی',
+     facilityNumber: '140405040',
+     facilityTypeId: 2,
+@@ -99,7 +99,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-040',
+   },
+   {
+-    id: 8,
++    contractId: 8,
+     fullName: 'فاطمه جعفری',
+     facilityNumber: '140405041',
+     facilityTypeId: 3,
+@@ -112,7 +112,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-041',
+   },
+   {
+-    id: 9,
++    contractId: 9,
+     fullName: 'مهدی اکبری',
+     facilityNumber: '140406050',
+     facilityTypeId: 1,
+@@ -125,7 +125,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-050',
+   },
+   {
+-    id: 10,
++    contractId: 10,
+     fullName: 'نرگس صالحی',
+     facilityNumber: '140406051',
+     facilityTypeId: 2,
+@@ -138,7 +138,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-051',
+   },
+   {
+-    id: 11,
++    contractId: 11,
+     fullName: 'کامران قربانی',
+     facilityNumber: '140407060',
+     facilityTypeId: 1,
+@@ -151,7 +151,7 @@ export const MOCK_FACILITY_CONTRACTS: FacilityContract[] = [
+     contractNumber: 'C-1404-060',
+   },
+   {
+-    id: 12,
++    contractId: 12,
+     fullName: 'لیلا مرادی',
+     facilityNumber: '140407061',
+     facilityTypeId: 3,
+diff --git a/src/features/facility-contracts/api.ts b/src/features/facility-contracts/api.ts
+index 14f5574..ea004db 100644
+--- a/src/features/facility-contracts/api.ts
++++ b/src/features/facility-contracts/api.ts
+@@ -14,5 +14,5 @@ export const getFacilityContracts = (params: FacilityContractListParams) =>
+   http.get<PaginatedResponse<FacilityContract>>(FACILITY_CONTRACTS.LIST, { params });
+ 
+ /** دانلود PDF قرارداد با شناسه قرارداد */
+-export const downloadFacilityContract = ({ id, facilityNumber }: FacilityContract) =>
+-  http.download(FACILITY_CONTRACTS.DOWNLOAD(id), `قرارداد-${facilityNumber}.pdf`);
++export const downloadFacilityContract = ({ contractId, facilityNumber }: FacilityContract) =>
++  http.download(FACILITY_CONTRACTS.DOWNLOAD(contractId), `قرارداد-${facilityNumber}.pdf`);
+diff --git a/src/features/facility-contracts/components/FacilityContractsTable.tsx b/src/features/facility-contracts/components/FacilityContractsTable.tsx
+index b5bf630..756d9f1 100644
+--- a/src/features/facility-contracts/components/FacilityContractsTable.tsx
++++ b/src/features/facility-contracts/components/FacilityContractsTable.tsx
+@@ -34,7 +34,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
+ 
+   const { mutate: download } = useMutation({
+     mutationFn: downloadFacilityContract,
+-    onMutate: (contract) => setDownloading(contract.id),
++    onMutate: (contract) => setDownloading(contract.contractId),
+     onSettled: () => setDownloading(null),
+   });
+ 
+@@ -94,7 +94,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
+           variant="outline"
+           size="small"
+           icon={<DownloadOutlined />}
+-          loading={downloading === row.id}
++          loading={downloading === row.contractId}
+           onClick={() => download(row)}
+         >
+           دانلود قرارداد
+@@ -108,7 +108,7 @@ export const FacilityContractsTable = ({ filters }: FacilityContractsTableProps)
+       fill
+       columns={columns}
+       dataSource={data?.items}
+-      rowKey="id"
++      rowKey="contractId"
+       loading={isFetching}
+       error={isError}
+       onRetry={() => void refetch()}
+diff --git a/src/features/facility-contracts/types.ts b/src/features/facility-contracts/types.ts
+index 5d239cb..9d1ea2f 100644
+--- a/src/features/facility-contracts/types.ts
++++ b/src/features/facility-contracts/types.ts
+@@ -8,7 +8,7 @@ export interface FacilityType {
+ 
+ /** یک ردیف لیست قراردادهای تسهیلات */
+ export interface FacilityContract {
+-  id: number;
++  contractId: number;
+   fullName: string;
+   facilityNumber: string;
+   facilityTypeId: number;
+diff --git a/src/test/msw/handlers/facilityContracts.ts b/src/test/msw/handlers/facilityContracts.ts
+index b3fbcdf..dac9bdd 100644
+--- a/src/test/msw/handlers/facilityContracts.ts
++++ b/src/test/msw/handlers/facilityContracts.ts
+@@ -49,7 +49,9 @@ export const facilityContractHandlers = [
+ 
+   http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':contractId')), async ({ params }) => {
+     await delay(400);
+-    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.id === Number(params.contractId));
++    const item = MOCK_FACILITY_CONTRACTS.find(
++      (row) => row.contractId === Number(params.contractId),
++    );
+     if (!item)
+       return json({ isSuccess: false, error: { message: 'قرارداد یافت نشد.' } }, { status: 404 });
+     const body = `%PDF-1.4 mock contract ${item.facilityNumber} ${item.fullName}`;
