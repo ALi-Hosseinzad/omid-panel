@@ -1,0 +1,135 @@
+diff --git a/src/config/env.ts b/src/config/env.ts
+index 16914ed..1eb6b1f 100644
+--- a/src/config/env.ts
++++ b/src/config/env.ts
+@@ -5,8 +5,6 @@ const readEnv = (key: keyof ImportMetaEnv, fallback = ''): string => {
+   return value ?? fallback;
+ };
+ 
+-export const isAuthenticationV1 = (path: string) => path.startsWith('/api/v1/authentication/');
+-
+ export const env = {
+   appEnv: readEnv('VITE_APP_ENV', 'development') as AppEnv,
+   appTitle: readEnv('VITE_APP_TITLE', 'سامانه امید'),
+diff --git a/src/features/auth/api.test.ts b/src/features/auth/api.test.ts
+index 77f2032..c876dd6 100644
+--- a/src/features/auth/api.test.ts
++++ b/src/features/auth/api.test.ts
+@@ -1,12 +1,13 @@
+ import { type InternalAxiosRequestConfig } from 'axios';
+ 
+ import { env } from '@/config/env';
++import { ENDPOINTS } from '@/constant/endpoints';
+ import { httpClient } from '@/services/http';
+ import { useAuthStore } from '@/store/useAuthStore';
+ 
+-import { getCaptcha, login, logout, verifyOtp } from './api';
++import { getCaptcha, login, logout } from './api';
+ 
+-it('uses v1 login and sends the logout token only in the authorization header', async () => {
++it('uses v1 login and sends the token only in the authorization header', async () => {
+   const adapter = httpClient.defaults.adapter;
+   const token = useAuthStore.getState().token;
+   const requests: InternalAxiosRequestConfig[] = [];
+@@ -14,6 +15,7 @@ it('uses v1 login and sends the logout token only in the authorization header',
+     requests.push(config);
+     return { config, status: 200, statusText: 'OK', headers: {}, data: { data: true } };
+   };
++  useAuthStore.setState({ token: null });
+   try {
+     const credentials = {
+       userName: 'test',
+@@ -26,11 +28,12 @@ it('uses v1 login and sends the logout token only in the authorization header',
+     await logout();
+     const [start, end] = requests;
+     expect(start.baseURL).toBe(env.apiBaseUrl);
+-    expect(start.url).toBe('/api/v1/authentication/login');
+-    expect(start.headers.has('x-api-version')).toBe(false);
++    expect(start.url).toBe(ENDPOINTS.AUTH.LOGIN);
++    expect(start.headers.has('x-api-version')).toBe(true);
++    expect(start.headers.has('Authorization')).toBe(false);
+     expect(JSON.parse(start.data)).toEqual(credentials);
+     expect(end.method).toBe('post');
+-    expect(end.url).toBe('/api/v1/authentication/logout');
++    expect(end.url).toBe(ENDPOINTS.AUTH.LOGOUT);
+     expect(end.params).toBeUndefined();
+     expect(end.headers.Authorization).toBe('Bearer test-session');
+   } finally {
+@@ -57,16 +60,13 @@ describe('v1 authentication responses', () => {
+     httpClient.defaults.adapter = adapter;
+   });
+ 
+-  it.each([{ image, token }, { data: { image, token } }])(
+-    'maps the captcha PNG and its matching login token (case %#)',
+-    async (body) => {
+-      respondWith(body);
+-      await expect(getCaptcha()).resolves.toEqual({
+-        captchaToken: token,
+-        image: `data:image/png;base64,${image}`,
+-      });
+-    },
+-  );
++  it('maps the captcha PNG and its matching login token', async () => {
++    respondWith({ data: { image, token } });
++    await expect(getCaptcha()).resolves.toEqual({
++      captchaToken: token,
++      image: `data:image/png;base64,${image}`,
++    });
++  });
+ 
+   it('rejects a 200 response whose isSuccess is false', async () => {
+     respondWith({ isSuccess: false, statusCode: 0, error: { message: 'x' }, data: null });
+@@ -74,16 +74,4 @@ describe('v1 authentication responses', () => {
+       response: { data: { error: { message: 'x' } } },
+     });
+   });
+-
+-  it('keeps direct login and OTP responses when no data envelope is present', async () => {
+-    const otpTracker = crypto.randomUUID();
+-    respondWith({ otpTracker, mustChangePassword: false });
+-    await expect(
+-      login({ userName: 'test', password: 'example', captchaToken: token, captchaValue: '12345' }),
+-    ).resolves.toMatchObject({ otpTracker });
+-    respondWith({ token: 'test-session' });
+-    await expect(verifyOtp({ otpTracker, code: '123456' })).resolves.toEqual({
+-      token: 'test-session',
+-    });
+-  });
+ });
+diff --git a/src/services/http/client.ts b/src/services/http/client.ts
+index a48b4f6..fedb52a 100644
+--- a/src/services/http/client.ts
++++ b/src/services/http/client.ts
+@@ -1,7 +1,7 @@
+ import axios, { AxiosError, type AxiosResponse } from 'axios';
+ import { toast } from 'sonner';
+ 
+-import { env, isAuthenticationV1 } from '@/config/env';
++import { env } from '@/config/env';
+ import { useAuthStore } from '@/store/useAuthStore';
+ import { type ApiResponse } from '@/types/common';
+ 
+@@ -23,11 +23,9 @@ const parseBlobError = async (error: HttpError) => {
+   }
+ };
+ 
+-// پاسخ‌های احراز هویت v1 ممکن است مستقیماً یا داخل data برگردند.
+-export const unwrap = <T>({ data, config }: AxiosResponse<unknown>) => {
+-  if (data && typeof data === 'object' && 'data' in data) return data.data as T;
+-  return (isAuthenticationV1(config.url ?? '') && data !== '' ? data : undefined) as T;
+-};
++/** فیلد `data` از قالب پاسخ بک‌اند */
++export const unwrap = <T>({ data }: AxiosResponse<unknown>) =>
++  (data && typeof data === 'object' && 'data' in data ? data.data : undefined) as T;
+ 
+ export const httpClient = axios.create({
+   baseURL: env.apiBaseUrl,
+@@ -40,7 +38,7 @@ export const httpClient = axios.create({
+ 
+ /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
+ httpClient.interceptors.request.use((config) => {
+-  if (!config.url || !isAuthenticationV1(config.url)) config.headers.set(getClientHeaders());
++  config.headers.set(getClientHeaders());
+   const { token } = useAuthStore.getState();
+   if (token) config.headers.Authorization = `Bearer ${token}`;
+   return config;

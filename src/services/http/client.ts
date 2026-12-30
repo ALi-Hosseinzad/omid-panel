@@ -1,7 +1,7 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { toast } from 'sonner';
 
-import { env, isAuthenticationV1 } from '@/config/env';
+import { env } from '@/config/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { type ApiResponse } from '@/types/common';
 
@@ -23,11 +23,9 @@ const parseBlobError = async (error: HttpError) => {
   }
 };
 
-// پاسخ‌های احراز هویت v1 ممکن است مستقیماً یا داخل data برگردند.
-export const unwrap = <T>({ data, config }: AxiosResponse<unknown>) => {
-  if (data && typeof data === 'object' && 'data' in data) return data.data as T;
-  return (isAuthenticationV1(config.url ?? '') && data !== '' ? data : undefined) as T;
-};
+/** فیلد `data` از قالب پاسخ بک‌اند */
+export const unwrap = <T>({ data }: AxiosResponse<unknown>) =>
+  (data && typeof data === 'object' && 'data' in data ? data.data : undefined) as T;
 
 export const httpClient = axios.create({
   baseURL: env.apiBaseUrl,
@@ -40,7 +38,7 @@ export const httpClient = axios.create({
 
 /** توکن فقط از استور خوانده می‌شود و همراه هدرهای ثابت به همه درخواست‌ها اضافه می‌شود */
 httpClient.interceptors.request.use((config) => {
-  if (!config.url || !isAuthenticationV1(config.url)) config.headers.set(getClientHeaders());
+  config.headers.set(getClientHeaders());
   const { token } = useAuthStore.getState();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

@@ -5,8 +5,6 @@ const readEnv = (key: keyof ImportMetaEnv, fallback = ''): string => {
   return value ?? fallback;
 };
 
-export const isAuthenticationV1 = (path: string) => path.startsWith('/api/v1/authentication/');
-
 export const env = {
   appEnv: readEnv('VITE_APP_ENV', 'development') as AppEnv,
   appTitle: readEnv('VITE_APP_TITLE', 'سامانه امید'),
