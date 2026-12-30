@@ -49,7 +49,9 @@ export const facilityContractHandlers = [
 
   http.get(api(ENDPOINTS.FACILITY_CONTRACTS.DOWNLOAD(':contractId')), async ({ params }) => {
     await delay(400);
-    const item = MOCK_FACILITY_CONTRACTS.find((row) => row.id === Number(params.contractId));
+    const item = MOCK_FACILITY_CONTRACTS.find(
+      (row) => row.contractId === Number(params.contractId),
+    );
     if (!item)
       return json({ isSuccess: false, error: { message: 'قرارداد یافت نشد.' } }, { status: 404 });
     const body = `%PDF-1.4 mock contract ${item.facilityNumber} ${item.fullName}`;
